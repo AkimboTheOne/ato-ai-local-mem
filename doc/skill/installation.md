@@ -33,8 +33,10 @@ vez activada, cada copia solo consulta la `wiki/` junto a su propio
 
 Instala o copia los componentes de la skill en una sola carpeta llamada
 `local-mem`: `SKILL.md`,
-`VERSION`, `WIKI_FORMAT`, `agents/`, `wiki/`, `scripts/`, `templates/` y
-`references/`. La raíz resultante contiene tanto la skill como su única wiki.
+`VERSION`, `WIKI_FORMAT`, `agents/`, `wiki/`, `scripts/`, `templates/` y las
+referencias operativas de `references/`. Excluye `doc/`, que contiene material
+documental no operativo. La raíz resultante
+contiene tanto la skill como su única wiki.
 No copies configuración local (`.codex/`), metadatos Git (`.git/`), pruebas ni
 artefactos de desarrollo. No ejecutes un bootstrap ni configures un proyecto
 destino. Al activarse para una tarea que necesite contexto duradero, la skill
@@ -91,9 +93,9 @@ diff final; la guía de publicación está en
 ## Límites
 
 La skill no implementa RAG operativo, embeddings, bases vectoriales,
-sincronización, fusión de memorias ni ejecución en segundo plano. Las
-definiciones de instalación consumidora, adaptadores y CLI independiente se
-conservan como historia en [references/history/README.md](../../references/history/README.md).
+sincronización, fusión de memorias ni ejecución en segundo plano. Los diseños
+retirados de integración se conservan fuera del paquete en
+[el historial documental](../history/README.md#integrations).
 
 ### Operaciones de contenido
 

@@ -13,6 +13,7 @@ es el archivo de decisiones ni el historial de este proyecto.
 - `SKILL.md`, `references/`, `scripts/` y `templates/` definen y soportan la
   skill.
 - `doc/` explica el proyecto, la memoria y la skill para sus mantenedores.
+- `doc/history/` conserva diseños retirados que no son interfaces activas.
 - `wiki/` aporta carpetas, índices, plantillas y reglas generales como punto
   de partida para una instalación.
 - `doc/memory/history/` conserva los datos de contexto que anteriormente se

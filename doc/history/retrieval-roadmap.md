@@ -24,7 +24,7 @@ Su esquema semántico se definirá en una propuesta posterior junto con la
 operación de persistencia, invalidación y rollback. Los datos de índice serán
 derivados, reconstruibles e ignorados por Git. Ninguna fase puede modificar la
 memoria documental automáticamente. El layout base está definido en
-[instance-contract.md](../instance-contract.md).
+[instance-contract.md](../../references/instance-contract.md).
 
 ## Estado actual
 

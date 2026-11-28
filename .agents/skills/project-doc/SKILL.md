@@ -55,10 +55,11 @@ Las consultas son de solo lectura. Crea o edita documentos únicamente cuando
 la persona lo pida explícitamente.
 
 - Busca documentos existentes antes de crear uno para evitar duplicados.
-- Conserva la organización vigente: `doc/project/`, `doc/memory/` y
-  `doc/skill/`. El material en `doc/memory/history/` es histórico, no memoria
-  activa; no lo actualices como contexto vigente ni lo mezcles con documentos
-  activos.
+- Conserva la organización vigente: `doc/project/`, `doc/memory/`,
+  `doc/skill/` y `doc/history/`. `doc/memory/history/` conserva registros
+  históricos del proyecto; `doc/history/` conserva diseños retirados y otros
+  documentos no operativos. Ninguno es memoria activa ni forma parte del
+  paquete portable; no los mezcles con documentación vigente.
 - Usa Markdown y sigue el estilo y los nombres existentes. No impongas
   front matter, metadatos ni un esquema de registros a los documentos nuevos.
   Conserva el front matter existente en el historial migrado.
