@@ -13,5 +13,5 @@ Usa este procedimiento solo para una instalación anterior de `local-mem` que to
 
 - Si `wiki/` no existe, renombra `vault/` a `wiki/` completa; conserva archivos ocultos y estructura, sin convertir ni reorganizar contenido.
 - Si `wiki/` ya existe, no la reemplaces: compara ambas y combina manualmente lo que decida conservar una persona. Ante colisión, preserva ambas versiones hasta resolverla.
-- No uses este procedimiento para combinar `mem/vault/` de las instalaciones consumidoras retiradas; consulta [el archivo histórico](../doc/history/README.md).
+- No uses este procedimiento para combinar `mem/vault/` de las instalaciones consumidoras retiradas; ese caso queda fuera de esta migración.
 - La skill no migra automáticamente. Tras el traslado, ejecuta `./scripts/wiki.sh check` o `./scripts/wiki.ps1 check`, y revisa instrucciones, índices y documentos necesarios. Conserva los respaldos hasta confirmar el resultado.

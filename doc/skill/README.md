@@ -7,8 +7,10 @@ trazable. Su raíz operativa es la carpeta que contiene `SKILL.md`, y consulta
 exclusivamente su `wiki/` adyacente.
 
 En este repositorio, el `wiki/` incluido es un layout base vacío. La
-documentación del producto está en `doc/`; el historial que antes se
-confundía con memoria activa está en [`doc/memory/history/`](../memory/history/).
+documentación del producto está en `doc/`; los registros que antes se
+confundían con memoria activa están en [`doc/memory/history/`](../memory/history/),
+y los diseños retirados de instalación e integración, en
+[`doc/history/`](../history/).
 
 ## Componentes
 

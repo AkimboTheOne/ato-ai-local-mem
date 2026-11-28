@@ -15,6 +15,6 @@ python3 scripts/search.py 'routing' --scope indexes
 - `--scope content|indexes|headers`: Markdown/YAML; solo `INDEX.md` y `_indexes/`; o front matter, encabezados y YAML. Default: `content`.
 - `--limit`: 1–100 documentos; default 20.
 
-Devuelve JSON con ruta relativa, puntuación y hasta cinco líneas numeradas por documento; la puntuación es cantidad de coincidencias, no confianza. Sin resultados devuelve una lista vacía. Consulta vacía, regex inválida, dominio/archivo ilegible o symlink detienen la búsqueda con error.
+Devuelve JSON con ruta relativa, puntuación y hasta cinco líneas numeradas por documento. En `text` y `regex`, la puntuación cuenta líneas coincidentes; en `language`, cuenta términos consultados distintos encontrados. No representa confianza. Sin resultados devuelve una lista vacía. Consulta vacía, regex inválida, dominio/archivo ilegible o symlink detienen la búsqueda con error.
 
 La búsqueda es de solo lectura: inspecciona archivos al ejecutarse, sin red, índices ni caché. No habilita routing ni escritura automática.

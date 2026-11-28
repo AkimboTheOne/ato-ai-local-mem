@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Decisión, convención, lección o contexto | `20_domains/<id>/records/` | `templates/records/<tipo>.md` |
 | Pendiente | `00_inbox/decisions-pending/` | `wiki/_templates/pending-decision.md` |
-| Área, diario, exportación, recurso o mapa | `10_areas/`, `50_daily/`, `60_exports/`, `30_resources/` o `_maps/` | Plantilla homónima en `wiki/_templates/` |
+| Área, diario, exportación, recurso o mapa | `10_areas/`, `50_daily/`, `60_exports/`, `30_resources/`, `20_domains/<id>/resources/` o `_maps/` | Plantilla homónima en `wiki/_templates/` |
 | Archivo | `40_archive/` | `wiki/_templates/archive.md` |
 
 Los documentos nuevos incluyen `id`, `type`, `status`, `created`, `updated`, `author` y `sources`; los índices e instrucciones llevan metadatos de tipo y formato. Los documentos heredados siguen siendo legibles y no se migran automáticamente. `init-layout` agrega plantillas ausentes sin reemplazar archivos.
