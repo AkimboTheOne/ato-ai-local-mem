@@ -17,6 +17,8 @@ directorio de trabajo u otra skill.
 La memoria contiene conocimiento explícito y trazable; no guarda conversaciones
 ni infiere datos para persistirlos. Usa español en la comunicación y conserva
 en inglés las rutas, comandos e identificadores de contrato.
+Por tanto, no busques ni mezcles memoria de otros proyectos, plugins o agentes.
+Tampoco uses memorias de otras instalaciones.
 
 ## Flujo
 

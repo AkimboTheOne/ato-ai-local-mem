@@ -1,6 +1,6 @@
 # Migración manual de `vault/` a `wiki/`
 
-Usa este procedimiento solo para una instalación anterior de `local-mem` que todavía guarda su memoria en `vault/`. La versión actual consulta solo `wiki/`; el formato interno `3` no cambia con este traslado.
+Usa este procedimiento solo para una instalación anterior de `local-mem` que todavía guarda su memoria en `vault/`. La versión actual consulta solo `wiki/`; el formato `3` no cambia con este traslado.
 
 ## Preparar
 
