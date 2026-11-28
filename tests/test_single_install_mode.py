@@ -64,8 +64,9 @@ class SingleInstallModeTests(unittest.TestCase):
             self.assertNotEqual(second_check.returncode, 0, second_check.stdout + second_check.stderr)
 
     def test_retired_interfaces_are_historical_and_not_distributed(self) -> None:
-        history = ROOT / "references/history"
+        history = ROOT / "doc/history"
         self.assertTrue((history / "README.md").is_file())
+        self.assertFalse((ROOT / "references/history").exists())
         for name in (
             "runtime-boundary.md",
             "capability-contract.md",

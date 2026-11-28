@@ -79,7 +79,7 @@ manual en `references/agents-integration.md`; el bootstrap no edita sus
 `AGENTS.md`.
 
 El checklist operativo de preparación de release está en
-[`release-readiness.md`](../release-readiness.md). Su uso no crea tags ni
+[`release-readiness.md`](../../references/release-readiness.md). Su uso no crea tags ni
 actualiza manifests.
 
 ## Release

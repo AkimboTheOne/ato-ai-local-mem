@@ -1,37 +1,16 @@
 # Preparación de release
 
-La versión se clasifica sobre el diff final respecto del último release. Una
-rama no fija SemVer. `VERSION` describe la skill y `WIKI_FORMAT` el layout;
-solo se cambia el formato cuando cambia el contrato de datos.
-
-La política editorial clasifica `major` como cambio público no retrocompatible,
-`minor` como capacidad pública retrocompatible y `patch` como corrección,
-documentación, pruebas o refactor interno. La misma convención se aplica
-durante `0.x`. Este refactor elimina interfaces públicas anteriores; el gate
-debe evaluarlo como cambio incompatible y actualizar `VERSION` solo después de
-clasificar el diff completo.
+Clasifica el cambio sobre el diff completo frente al último release. `VERSION` identifica la skill; `WIKI_FORMAT`, el contrato de datos. Solo cambia el formato cuando cambia ese contrato. La política del proyecto aplica durante `0.x`: `major` para incompatibilidad pública, `minor` para capacidad pública compatible y `patch` para corrección, documentación, pruebas o refactor interno.
 
 ## Preflight
 
-El preflight es de solo lectura:
+Desde la raíz, ejecuta `./scripts/release-check.sh --format json` (o `scripts/release-check.ps1`). Es de solo lectura y comprueba `VERSION`, `WIKI_FORMAT`, rama `main`, árbol limpio, tag `v<VERSION>` en `HEAD`, sincronización `main`/`origin/main` y `scripts/wiki.sh check`. El checker acepta `VERSION` como `MAJOR.MINOR.PATCH` numérico. Antes de crear el tag, los resultados `tag` y `head_tag` pueden quedar pendientes.
 
-```sh
-./scripts/release-check.sh --format json
-```
+## Gate
 
-Comprueba versión y formato, rama `main`, árbol limpio, tag `v<VERSION>` en
-`HEAD`, sincronización con `origin/main` y `scripts/wiki.sh check`. No crea
-tags, commits ni pushes y no modifica `wiki/`. Antes de crear el tag, los
-estados `tag` y `head_tag` pueden quedar pendientes.
+1. Prepara el candidato en `codex/<scope>` y clasifica el diff.
+2. Actualiza `VERSION` y repite validaciones.
+3. Integra en `main` con árbol limpio y sincronizado con `origin/main`.
+4. Crea el tag inmutable `v<VERSION>` sobre el commit integrado y repite el preflight.
 
-## Gate de publicación
-
-1. Preparar y validar el candidato en una rama `codex/<scope>`.
-2. Comparar el diff completo con el último tag promovido y clasificar SemVer.
-3. Actualizar `VERSION` en el candidato y repetir validaciones.
-4. Integrar en `main` con árbol limpio y sincronizarlo con `origin/main`.
-5. Crear el tag inmutable `v<VERSION>` sobre el commit integrado.
-6. Ejecutar el preflight y confirmar que queda listo.
-
-La wiki está incluida en la instalación de la skill y no requiere una
-actualización documental posterior al tag. No muevas ni fuerces tags públicos.
+El checker no crea commits, tags ni pushes. Esta guía describe el proceso, pero no autoriza por sí sola un release o tag; obtén la autorización humana correspondiente. La wiki ya forma parte de la skill instalada y no requiere actualización documental posterior al tag.

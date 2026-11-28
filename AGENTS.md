@@ -46,8 +46,8 @@ Para retomar el diseño e implementación de operaciones de registros, sigue
 instrucción general ni una interfaz activa.
 
 Los diseños retirados de instalación consumidora, adaptadores y CLI están en
-[`references/history/README.md`](references/history/README.md) y no describen
-interfaces activas.
+[`doc/history/README.md`](doc/history/README.md) y no describen las interfaces
+activas.
 
 ## Gobernanza
 

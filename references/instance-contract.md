@@ -1,52 +1,13 @@
 # Contrato de la instalación
 
-## Una raíz, una wiki
+La carpeta que contiene `SKILL.md` es la raíz operativa y debe incluir `wiki/`, `scripts/` y `templates/`. La skill consulta únicamente esa `wiki/`; no acepta una ruta configurada, manifiesto o segunda raíz. Al instalarla, conserva la carpeta de la skill y su layout base.
 
-La carpeta que contiene `SKILL.md` es la raíz operativa de la skill. Debe
-contener `wiki/`, `scripts/` y `templates/`. La skill consulta exclusivamente
-esa `wiki/`; no hay configuración de rol, ruta de destino ni manifiesto de
-instancia.
+Si `wiki/` falta, es symlink o tiene un formato incompatible, la consulta se detiene: no busca ni crea otra ubicación. Una instalación anterior con `vault/` requiere [migración manual](legacy-wiki-migration.md); no hay fallback de runtime. `mem/vault/` no es una raíz válida.
 
-Al copiar o instalar la skill, conserva la carpeta completa y su `wiki/`.
-Una ruta ausente, un symlink de `wiki/` o una estructura incompatible son
-errores que detienen la consulta; el agente no busca otra ubicación ni crea
-una nueva wiki automáticamente.
+## Formato `WIKI_FORMAT` 3
 
-Las instalaciones anteriores que guardaban memoria en `vault/` deben seguir
-la [migración manual de una sola vez](legacy-wiki-migration.md). No hay
-fallback runtime a esa ruta. La ubicación retirada `mem/vault/` tampoco es una
-raíz válida.
+Incluye `AGENTS.md`; `00_inbox/`, `10_areas/`, `20_domains/`, `30_resources/`, `40_archive/`, `50_daily/` y `60_exports/`; además de `_indexes/`, `_maps/` y `_templates/`. La navegación empieza en `_indexes/INDEX.md`, no en un índice raíz.
 
-## Formato de datos
+Cada `20_domains/<id>/` contiene `domain.yml`, `AGENTS.md`, `INDEX.md`, `records/` y `resources/`. `domain.yml` declara `format`, `id`, `title`, `status`, `scope`, `areas` y `routing`; el layout base exige `routing.rules: []`. Un dominio aporta contexto, no permiso de escritura ni clasificación automática.
 
-`WIKI_FORMAT` declara el layout. El formato `3` contiene:
-
-- `AGENTS.md` con las reglas maestras;
-- `00_inbox/`, `10_areas/`, `20_domains/`, `30_resources/`, `40_archive/`,
-  `50_daily/` y `60_exports/`;
-- `_indexes/`, `_maps/` y `_templates/`.
-
-Una wiki de formato `3` no conserva `INDEX.md` en la raíz. La navegación
-empieza en `_indexes/INDEX.md`. Cada dominio en `20_domains/<id>/` incluye
-`domain.yml`, `AGENTS.md`, `INDEX.md`, `records/` y `resources/`.
-
-`VERSION` y `WIKI_FORMAT` son dimensiones independientes. No existe un
-manifiesto separado que repita la versión o la ubicación. Una actualización
-que cambie el layout debe definir una migración explícita y reversible antes
-de modificar `WIKI_FORMAT`.
-
-## Dominio
-
-`domain.yml` incluye `format`, `id`, `title`, `status`, `scope`, `areas` y
-`routing`. El baseline es `routing.rules: []`. Los dominios añaden contexto,
-pero no autoridad de escritura ni clasificación automática.
-
-## Registro
-
-Los registros usan `templates/records/` y nombres
-`YYYY-MM-DD--slug.md`. Su front matter conserva tipo, estado, fecha, alcance,
-autor, fuentes, relaciones y cadena de reemplazo. Los registros retirados se
-conservan enlazados a su sucesor; no se borran para resolver conflictos.
-
-Los directorios para RAG, si aparecen en una versión histórica de la wiki,
-no son parte del baseline actual ni una autorización para crear índices.
+`VERSION` versiona la skill y `WIKI_FORMAT` el layout; son independientes. Un cambio de formato necesita una migración explícita y reversible antes de actualizar `WIKI_FORMAT`. Los registros conservan metadata, evidencia, enlaces y sucesión. Directorios de RAG que aparezcan en instalaciones históricas no pertenecen al baseline ni autorizan crear índices.

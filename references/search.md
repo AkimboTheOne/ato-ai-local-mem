@@ -1,17 +1,20 @@
 # Búsqueda local
 
-Usa la búsqueda para localizar evidencia. Selecciona `--domain` si el contexto corresponde a un dominio; sin él, la consulta abarca la wiki.
+Usa `scripts/search.py` para localizar evidencia en la `wiki/` adyacente. Sin `--domain`, busca en toda la wiki; con él, limita al dominio indicado.
 
 ```sh
 python3 scripts/search.py 'decisión de arquitectura' --mode text
 python3 scripts/search.py 'decisi[oó]n.*arquitectura' --mode regex --domain project-context
-python3 scripts/search.py 'cómo se organiza la memoria local' --mode language
+python3 scripts/search.py 'organizar memoria local' --mode language
 python3 scripts/search.py 'routing' --scope indexes
-python3 scripts/search.py 'status: active' --scope headers
 ```
 
-`text` busca una frase literal por línea sin distinguir mayúsculas ni tildes. `regex` aplica expresiones regulares de Python por línea y sin distinguir mayúsculas. `language` divide la consulta en palabras, busca coincidencias léxicas sin distinguir mayúsculas ni tildes y ordena por cantidad de términos distintos encontrados. No interpreta intención, sinónimos ni similitud semántica.
+- `text`: frase literal por línea, sin distinguir mayúsculas ni tildes.
+- `regex`: expresión regular de Python por línea, sin distinguir mayúsculas.
+- `language`: coincidencia léxica por términos normalizados; ordena por términos distintos, no interpreta intención, sinónimos ni similitud semántica.
+- `--scope content|indexes|headers`: Markdown/YAML; solo `INDEX.md` y `_indexes/`; o front matter, encabezados y YAML. Default: `content`.
+- `--limit`: 1–100 documentos; default 20.
 
-`--scope content` busca en Markdown y YAML; `indexes` limita a archivos `INDEX.md` y `_indexes/`; `headers` busca en front matter, encabezados Markdown y archivos YAML. `--limit` admite 1 a 100 documentos y por defecto devuelve 20. La salida JSON incluye ruta relativa a la wiki, puntuación y hasta cinco líneas con su número por documento; las puntuaciones describen coincidencias, no confianza. Una búsqueda sin resultados devuelve una lista vacía. Un patrón inválido, archivo ilegible, dominio inexistente o symlink encontrado detiene la búsqueda con error.
+Devuelve JSON con ruta relativa, puntuación y hasta cinco líneas numeradas por documento; la puntuación es cantidad de coincidencias, no confianza. Sin resultados devuelve una lista vacía. Consulta vacía, regex inválida, dominio/archivo ilegible o symlink detienen la búsqueda con error.
 
-La búsqueda lee archivos durante cada ejecución; no crea índices ni cachés, no modifica la wiki y no accede a red. Los embeddings quedan aplazados. La CLI no sustituye el diagnóstico estructural ni habilita clasificación o escritura automática.
+La búsqueda es de solo lectura: inspecciona archivos al ejecutarse, sin red, índices ni caché. No habilita routing ni escritura automática.
