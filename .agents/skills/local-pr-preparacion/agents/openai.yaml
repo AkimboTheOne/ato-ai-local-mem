@@ -1,0 +1,5 @@
+interface:
+  display_name: "Preparar PR local (local-mem)"
+  short_description: "Valida y publica cambios del proyecto para revisión."
+policy:
+  allow_implicit_invocation: true
