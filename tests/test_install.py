@@ -230,13 +230,22 @@ class InstallerTests(unittest.TestCase):
         converted = checkout / '.agents/skills/local-mem/SKILL.md'
         self.assertIn(b'\r\n', converted.read_bytes())
         installed_shell = checkout / '.agents/skills/local-mem/scripts/wiki.sh'
-        self.assertNotIn(b'\r\n', installed_shell.read_bytes())
-        self.assertTrue(installed_shell.stat().st_mode & 0o111)
-        check = subprocess.run(['sh', str(installed_shell), 'check'], text=True, capture_output=True)
-        self.assertEqual(check.returncode, 0, check.stderr)
+        self.assertIn(b'\r\n', installed_shell.read_bytes())
         result = subprocess.run([sys.executable, str(self.source / 'scripts/update.py'), str(checkout), '--apply'],
                                 input='s\n', text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn(b'\r\n', installed_shell.read_bytes())
+        if sys.platform != 'win32':
+            self.assertTrue(installed_shell.stat().st_mode & 0o111)
+        if shutil.which('sh'):
+            check = subprocess.run(['sh', str(installed_shell), 'check'], text=True, capture_output=True)
+        elif shutil.which('pwsh'):
+            check = subprocess.run(['pwsh', '-NoProfile', '-File', str(checkout / '.agents/skills/local-mem/scripts/wiki.ps1'), 'check'], text=True, capture_output=True)
+        else:
+            check = None
+        if check is not None:
+            self.assertEqual(check.returncode, 0, check.stderr)
+            self.assertIn('wiki.state: valid', check.stdout)
 
     def test_legacy_manifest_tolerates_eol_conversion_but_not_content_edits(self):
         self.assertEqual(self.run_install('--apply').returncode, 0)
