@@ -1,0 +1,5 @@
+interface:
+  display_name: "Publicar release local-mem"
+  short_description: "Valida y publica tag y release de una versión."
+policy:
+  allow_implicit_invocation: true
