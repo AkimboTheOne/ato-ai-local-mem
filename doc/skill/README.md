@@ -31,5 +31,21 @@ La skill local [`project-doc`](../../.agents/skills/project-doc/SKILL.md)
 ayuda a mantener la documentación del repositorio bajo `doc/`. No forma parte
 del paquete portable `local-mem` y no opera sobre la memoria `wiki/`.
 
-Las dos skills tienen archivos `VERSION` independientes. La estructura de
+## Skills locales de mantenimiento
+
+Estas ayudas viven bajo `.agents/skills/` y no forman parte del paquete
+portable de `local-mem`:
+
+- [`local-pr-preparacion`](../../.agents/skills/local-pr-preparacion/SKILL.md):
+  valida cambios y prepara su PR en GitHub.
+- [`local-review-gobernado`](../../.agents/skills/local-review-gobernado/SKILL.md):
+  revisa integralmente y en modo de solo lectura un PR identificado.
+- [`local-review-parcial`](../../.agents/skills/local-review-parcial/SKILL.md):
+  revisa de forma acotada un commit, archivos o aspecto solicitado.
+- [`local-release-publicacion`](../../.agents/skills/local-release-publicacion/SKILL.md):
+  valida y publica un tag y un GitHub Release después de integrar en `main`,
+  con autorización humana explícita para las acciones remotas. Sigue la
+  [guía de publicación](../../references/release-readiness.md).
+
+Cada skill mantiene su archivo `VERSION` independiente. La estructura de
 datos de `wiki/` se versiona aparte mediante `WIKI_FORMAT`.

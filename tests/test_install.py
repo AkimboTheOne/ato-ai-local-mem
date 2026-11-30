@@ -160,6 +160,13 @@ class InstallerTests(unittest.TestCase):
         spec.loader.exec_module(module)
         return module
 
+    def test_bash_script_is_kept_in_windows_install_inventory(self):
+        module = self.load_installer()
+        source_script = module.SOURCE / 'scripts/wiki.sh'
+        with mock.patch.object(module.os, 'name', 'nt'):
+            installed = module.installed_bytes('scripts/wiki.sh', source_script)
+        self.assertEqual(installed, source_script.read_bytes().replace(b'\r\n', b'\n'))
+
     def test_update_holds_lock_when_replacing_installation(self):
         self.assertEqual(self.run_install('--apply').returncode, 0)
         module = self.load_installer()

@@ -46,8 +46,6 @@ def installed_bytes(name, path):
     data.decode('utf-8')
     if name in ('scripts/wiki.sh', 'scripts/release-check.sh', 'tests/test-wiki.sh'):
         data = data.replace(b'\r\n', b'\n')
-    if name == 'scripts/wiki.sh' and os.name == 'nt':
-        raise ValueError('wiki.sh requiere un entorno POSIX; usa scripts/wiki.ps1 en Windows')
     return data
 
 
