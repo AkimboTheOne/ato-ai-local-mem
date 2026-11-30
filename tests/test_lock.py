@@ -12,8 +12,9 @@ class LockTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        for name in ('scripts', 'templates', 'wiki'):
+        for name in ('scripts', 'templates'):
             shutil.copytree(ROOT / name, self.root / name)
+        shutil.copytree(ROOT / 'wiki-model', self.root / 'wiki')
         for name in ('SKILL.md', 'WIKI_FORMAT', 'VERSION'):
             shutil.copy(ROOT / name, self.root / name)
         self.input = self.root / 'input.md'

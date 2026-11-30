@@ -13,7 +13,9 @@ function Assert-Fails([scriptblock]$Action, [string]$Message) {
 try {
     New-Item -ItemType Directory -Path $install -Force | Out-Null
     foreach ($name in @('SKILL.md','VERSION','WIKI_FORMAT')) { Copy-Item -LiteralPath (Join-Path $root $name) -Destination $install }
-    foreach ($name in @('scripts','templates','wiki')) { Copy-Item -LiteralPath (Join-Path $root $name) -Destination $install -Recurse }
+    foreach ($name in @('scripts','templates')) { Copy-Item -LiteralPath (Join-Path $root $name) -Destination $install -Recurse }
+
+    Copy-Item -LiteralPath (Join-Path $root 'wiki-model') -Destination (Join-Path $install 'wiki') -Recurse
 
     $rootCheck = & (Join-Path $root 'scripts/wiki.ps1') check
     $installCheck = & (Join-Path $install 'scripts/wiki.ps1') check

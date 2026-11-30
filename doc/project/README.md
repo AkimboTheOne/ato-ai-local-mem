@@ -20,7 +20,7 @@ es el archivo de decisiones ni el historial de este proyecto.
   guardaban en la wiki del repositorio.
 
 La integración con otras superficies anfitrionas permanece histórica; el
-repositorio no declara sincronización ni instalación automática.
+repositorio ofrece instalación y actualización explícitas desde un clon local; no hay sincronización en segundo plano.
 
 ## Skills y ámbitos
 

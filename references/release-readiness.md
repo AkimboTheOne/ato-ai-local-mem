@@ -1,5 +1,8 @@
 # Preparación de release
 
+Esta guía y los comandos de release se usan desde el clon fuente; no forman
+parte de la instalación portable.
+
 Clasifica el cambio sobre el diff completo frente al último release. `VERSION` identifica la skill; `WIKI_FORMAT`, el contrato de datos. Solo cambia el formato cuando cambia ese contrato. La política del proyecto aplica durante `0.x`: `major` para incompatibilidad pública, `minor` para capacidad pública compatible y `patch` para corrección, documentación, pruebas o refactor interno.
 
 ## Preflight

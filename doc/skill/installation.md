@@ -9,41 +9,87 @@ En el repositorio fuente, `wiki/` es solo el layout base vacío. La
 documentación y el historial del proyecto viven en `doc/` y no se copian como
 datos de una instancia.
 
-## Instalación desde Git
+## Instalación
 
-El slug Git remoto es `ato-ai-local-mem`. Para que el directorio de la skill
-coincida con el ID `local-mem` exigido por Agent Skills, clónalo indicando el
-destino:
+Con Python 3.11 o posterior, clona el repositorio y ejecuta el instalador desde
+ese clon. La persona actualiza el clon cuando desee usar otra versión:
 
 ```sh
-git clone git@github.com:AkimboTheOne/ato-ai-local-mem.git local-mem
+git clone git@github.com:AkimboTheOne/ato-ai-local-mem.git
+python3 ato-ai-local-mem/scripts/install.py /ruta/al/proyecto
+python3 ato-ai-local-mem/scripts/install.py /ruta/al/proyecto --apply
 ```
 
-Git usa el directorio indicado en el comando; el repositorio no puede imponer
-el nombre de destino. Si tienes varias instalaciones, colócalas en rutas padre
-separadas y conserva el nombre final `local-mem` en cada una.
+El clon fuente puede tener cualquier nombre. En Windows usa `py -3`. El destino predeterminado es
+`<proyecto>/.agents/skills/local-mem`; `--skills-dir <directorio>` selecciona
+otro directorio padre. El anfitrión debe descubrir la skill en ese directorio.
+El primer comando muestra el plan; `--apply` lo vuelve a generar y pide
+confirmación. El instalador exige que el destino no exista.
 
-`local-mem` identifica el tipo de skill, no un plugin o proyecto concreto. Si
-el anfitrión carga varias copias con ese mismo ID, la selección entre ellas
-depende del anfitrión; la skill no puede garantizar qué copia se invocará. Una
-vez activada, cada copia solo consulta la `wiki/` junto a su propio
-`SKILL.md`.
+La primera instalación crea `wiki/` desde `wiki-model/`.
+La copia incluye `SKILL.md`, `VERSION`, `WIKI_FORMAT`, `agents/openai.yaml`,
+las referencias de memoria, las plantillas y los scripts `content.py`,
+`search.py`, `wiki.sh` y `wiki.ps1`. La lista explícita se mantiene en
+`PORTABLE_FILES` de `scripts/install.py`. Los instaladores, validadores y
+herramientas de release se ejecutan desde el clon fuente.
 
-## Uso
+## Actualización
 
-Instala o copia los componentes de la skill en una sola carpeta llamada
-`local-mem`: `SKILL.md`,
-`VERSION`, `WIKI_FORMAT`, `agents/`, `wiki/`, `scripts/`, `templates/` y las
-referencias operativas de `references/`. Excluye `doc/`, que contiene material
-documental no operativo. La raíz resultante
-contiene tanto la skill como su única wiki.
-No copies configuración local (`.codex/`, `.agents/`), metadatos Git (`.git/`),
-pruebas ni artefactos de desarrollo. No ejecutes un bootstrap ni configures un
-proyecto destino. Al activarse para una tarea que necesite contexto duradero,
-la skill verifica `wiki/` y lee solo el dominio pertinente.
+Actualiza primero el clon fuente a la versión deseada. Después usa el
+actualizador con el mismo proyecto y `--skills-dir`, si se indicó al instalar:
 
-La lectura no autoriza escrituras. Crear, actualizar, mover o retirar memoria
-requiere una petición humana explícita.
+```sh
+python3 ato-ai-local-mem/scripts/update.py /ruta/al/proyecto
+python3 ato-ai-local-mem/scripts/update.py /ruta/al/proyecto --apply
+```
+
+El primer comando muestra el plan y el segundo solicita confirmación. El
+actualizador exige una instalación existente con manifiesto. En actualizaciones se
+agregan archivos del modelo que falten; las diferencias de archivos existentes
+se muestran para revisión y no se sustituyen. El manifiesto
+`.local-mem-install.json` registra los archivos de la skill administrados y
+sus huellas. Si se modificaron, falta el manifiesto o cambia `WIKI_FORMAT`, el
+actualizador se detiene y requiere revisión o migración manual. No actualiza
+un clon Git anidado ni adopta instalaciones anteriores automáticamente.
+Las huellas del formato actual normalizan finales CRLF a LF; el actualizador
+también reconoce conversiones de finales de línea en manifiestos anteriores.
+Otros cambios de contenido siguen deteniendo la actualización.
+Los archivos administrados que ya no se distribuyen se incluyen en el plan de
+retiro y solo se retiran si coinciden con las huellas del manifiesto anterior.
+El inventario `wiki-model-files.txt` determina los archivos que se distribuyen;
+al incorporar un artefacto al modelo, actualiza también ese inventario. Una
+interrupción durante la publicación puede dejar una copia anterior en un
+directorio `.local-mem-install-*` junto al destino para recuperación manual.
+La actualización adquiere el lock de la wiki antes de copiarla y lo mantiene
+durante la publicación. Si queda un lock o falla la restauración, inspecciona
+la instalación y el respaldo antes de retirar el lock manualmente, según
+[operaciones de contenido](../../references/content-operations.md#lock-y-fallos).
+
+### Trasladar una instalación anterior
+
+Respalda primero la instalación anterior completa, incluida su `wiki/`. Comprueba
+que su `WIKI_FORMAT` coincide con el de la nueva versión y ejecuta el diagnóstico
+de la instalación anterior. Si aún usa `vault/` o el formato difiere, sigue la
+guía de migración correspondiente antes de continuar. No ejecutes estos pasos
+si la wiki está bloqueada o el diagnóstico falla.
+
+Instala una copia nueva en otro directorio padre usando `--skills-dir`. Con la
+skill detenida, reemplaza manualmente la wiki recién creada por una copia de la
+wiki respaldada y ejecuta `scripts/wiki.sh check` o `scripts/wiki.ps1 check`
+desde la copia nueva. Revisa los cambios en el Git anfitrión y conserva el
+respaldo hasta confirmar el resultado. A partir de entonces usa `update.py` con
+el directorio padre elegido. Nunca copies el directorio `.git` anterior.
+
+La wiki instalada está destinada a versionarse con el proyecto. Comprueba las
+reglas Git del anfitrión: si `.agents/` está ignorado, será necesario configurar
+su inclusión. El modelo incluye `wiki/.gitignore` para excluir
+`/.local-mem.lock`. Si una wiki anterior ya tiene un `.gitignore` distinto,
+revisa y añade esa regla manualmente; el actualizador no lo reemplaza. Git no
+deja de seguir un lock que ya estuviera rastreado por añadir la regla. El
+instalador no cambia el `.gitignore` del proyecto anfitrión. En este repositorio las
+reglas de exclusión de datos de prueba no protegen archivos ya rastreados; usa
+copias temporales para pruebas que escriban. La lectura de memoria no autoriza
+escrituras; crear o modificar contenido requiere una petición humana explícita.
 
 ## Wiki
 
@@ -85,7 +131,7 @@ copia temporal llamada `local-mem`.
 
 ## Versiones y publicación
 
-`VERSION` identifica la versión del skill y `WIKI_FORMAT` la del layout de
+Desde el clon fuente, `VERSION` identifica la versión del skill y `WIKI_FORMAT` la del layout de
 datos. Son independientes. El gate de integración clasifica SemVer sobre el
 diff final; la guía de publicación está en
 [release-readiness.md](../../references/release-readiness.md).

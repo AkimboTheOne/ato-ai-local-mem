@@ -16,9 +16,11 @@ y los diseños retirados de instalación e integración, en
 
 - `SKILL.md`: activación, límites, autoridad y precedencia.
 - `references/`: contratos y guías portables que forman parte de la skill.
-- `scripts/`: diagnóstico y operaciones locales de wiki.
+- `scripts/`: diagnóstico y operaciones locales de wiki; instalación y release
+  se ejecutan desde el clon fuente.
 - `templates/`: plantillas de registros y estructura de dominios.
-- `wiki/`: layout base sin datos iniciales.
+- `wiki-model/`: modelo de estructura inicial para el instalador.
+- `wiki/`: estructura de desarrollo del repositorio; cada instalación tiene su propia wiki.
 
 La [guía de instalación y uso](installation.md) define cómo preparar la
 carpeta `local-mem` y qué componentes incluye.

@@ -13,6 +13,10 @@ petición explícita y según el contrato de [`local-mem`](../../SKILL.md).
 El historial de este repositorio permanece en
 [`history/`](history/), fuera de la memoria activa.
 
+El instalador crea cada wiki desde `wiki-model/` y conserva los archivos existentes
+en las actualizaciones. Las reglas de exclusión locales no afectan archivos ya
+rastreados por Git; la wiki instalada está destinada a versionarse.
+
 ## Layout
 
 `WIKI_FORMAT` declara el formato `3`. El baseline incluye `AGENTS.md`, las

@@ -19,17 +19,19 @@ activa ni se incluyen como datos iniciales de una instalación.
 
 ## Instalación
 
-Clona el repositorio con `local-mem` como carpeta de destino, para que su
-nombre coincida con el ID técnico de Agent Skills:
+Clona el repositorio y ejecuta el instalador desde el clon, con Python 3.11 o
+posterior. Primero presenta un plan; `--apply` solicita confirmación:
 
 ```sh
-git clone git@github.com:AkimboTheOne/ato-ai-local-mem.git local-mem
+git clone git@github.com:AkimboTheOne/ato-ai-local-mem.git
+python3 ato-ai-local-mem/scripts/install.py /ruta/al/proyecto
+python3 ato-ai-local-mem/scripts/install.py /ruta/al/proyecto --apply
 ```
 
-Consulta la [guía completa](doc/skill/installation.md) para copiar los
-componentes, usar la skill y validar sus metadatos. No copies configuración
-local (`.codex/`, `.agents/`): exclúyela junto con metadatos Git (`.git`),
-pruebas y artefactos de desarrollo.
+El clon fuente puede tener cualquier nombre. La instalación predeterminada
+queda en `.agents/skills/local-mem`. Consulta la
+[guía completa](doc/skill/installation.md) para usar `scripts/update.py` al
+actualizar una instalación o trasladar una wiki anterior.
 
 Si actualizas una instalación que aún guarda su memoria en `vault/`, sigue la
 [guía de migración manual](references/legacy-wiki-migration.md). La skill no

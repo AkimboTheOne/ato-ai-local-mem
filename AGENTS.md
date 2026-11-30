@@ -3,9 +3,11 @@
 Este repositorio se llama `ato-ai-local-mem` y contiene en su raíz la skill
 `local-mem`. La documentación del proyecto está en `doc/`; `wiki/` contiene
 solo el layout base vacío de memoria, sin datos ni registros del proyecto.
-Al clonar para instalar la skill, usa `local-mem` como directorio de destino,
-de modo que el nombre de carpeta coincida con el ID técnico de Agent Skills.
-No hay modo `source`/`consumer`, wiki externa ni instalación por bootstrap.
+El clon fuente puede tener cualquier nombre; la instalación de la skill usa
+el directorio `local-mem`, que coincide con el ID técnico de Agent Skills.
+No hay modo `source`/`consumer` ni wiki externa. `wiki-model/` define el
+modelo inicial; `scripts/install.py` instala y `scripts/update.py` actualiza
+bajo control humano.
 Sigue las reglas canónicas de [SKILL.md](SKILL.md).
 
 ## Memoria documental
@@ -15,8 +17,9 @@ skill local `project-doc` de `.agents/skills/project-doc` y consulta solo las
 páginas pertinentes de `doc/`. No trates esos documentos como registros de
 memoria activa.
 
-`wiki/` es la plantilla base que se incluye al instalar la skill; este
-repositorio no tiene una instancia activa de memoria del proyecto. Si una
+`wiki/` es la estructura base de desarrollo; el instalador crea la wiki de
+cada instalación desde `wiki-model/`. Este repositorio no tiene una instancia
+activa de memoria del proyecto. Si una
 tarea requiere operar sobre memoria de otra instalación, usa la skill
 `local-mem` de esa instalación y sigue su `SKILL.md`; trabaja solo con la
 `wiki/` adyacente a ese archivo. Al activar esa memoria, ejecuta una sola vez
@@ -28,10 +31,32 @@ a `SKILL.md`. No aceptes rutas de wiki arbitrarias, no busques memoria de
 otros proyectos/plugins/agentes, no resuelvas `mem/vault/` y no copies los
 registros históricos de `doc/memory/history/` a una instancia.
 La integración con otras superficies anfitrionas permanece histórica; no
-afirmes que existe sincronización o instalación automática.
+describas la instalación o sincronización como automática en segundo plano.
 
 Las escrituras requieren una petición humana explícita. No guardes
 transcripciones, no infieras memoria persistente ni crees estado oculto.
+
+## Paquete portable e instalación
+
+`PORTABLE_FILES` en [`scripts/install.py`](scripts/install.py) define los
+archivos de la skill que se copian a cada instalación. Al añadir o modificar
+funcionalidades, identifica sus scripts, referencias, plantillas y demás
+dependencias operativas; actualiza ese inventario cuando corresponda y
+comprueba que las referencias de la skill instalada tengan destino. Conserva
+en el clon fuente el instalador, el actualizador y las herramientas de
+desarrollo y release, salvo que se acuerde otro alcance.
+
+`wiki-model-files.txt` enumera los archivos del modelo que se usan para crear
+o completar la wiki. Cuando cambie el modelo, actualiza ese inventario y mantén
+la correspondencia pertinente con `templates/wiki-layout/`. Las pruebas que
+escriben usan copias temporales; las reglas de Git no protegen archivos ya
+rastreados.
+
+Al cambiar el paquete o sus inventarios, considera instalaciones y
+manifiestos anteriores: el actualizador debe mostrar los retiros, detenerse
+ante conflictos o cambios locales en archivos administrados y preservar la
+wiki y los archivos no administrados. Comprueba los flujos afectados en una
+copia instalada y actualiza la documentación de instalación cuando corresponda.
 
 ## Contratos y release
 
