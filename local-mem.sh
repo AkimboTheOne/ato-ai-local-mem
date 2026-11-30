@@ -53,6 +53,10 @@ if [ -n "$skills_dir" ]; then
     '~') skills_dir="${HOME:?}/" ;;
     '~/'*) skills_dir="${HOME:?}/${skills_dir#~/}" ;;
   esac
+  case "$skills_dir" in
+    /*) ;;
+    *) skills_dir="${project%/}/$skills_dir" ;;
+  esac
   args+=(--skills-dir "$skills_dir")
 fi
 

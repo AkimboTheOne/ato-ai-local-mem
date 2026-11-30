@@ -30,8 +30,10 @@ cd ato-ai-local-mem
 
 En PowerShell ejecuta `.\local-mem.ps1`. El menú permite instalar o actualizar;
 el asistente solicita la ruta del proyecto y, opcionalmente, un directorio padre
-de skills. Después muestra el plan y pide confirmación antes de aplicar. Por
-defecto instala en `.agents/skills/local-mem` del proyecto anfitrión.
+de skills. Las rutas relativas de ese directorio se resuelven desde el proyecto
+anfitrión; las absolutas se conservan. Después muestra el plan y pide
+confirmación antes de aplicar. Por defecto instala en
+`.agents/skills/local-mem` del proyecto anfitrión.
 
 También puedes invocar directamente `scripts/install.py` o `scripts/update.py`
 con Python. Consulta la [guía completa](doc/skill/installation.md) para los

@@ -49,6 +49,9 @@ if ([string]::IsNullOrWhiteSpace($project)) {
 }
 
 $skillsDir = Read-Host 'Directorio padre de skills [predeterminado: .agents/skills]'
+if (-not [string]::IsNullOrWhiteSpace($skillsDir) -and -not [System.IO.Path]::IsPathRooted($skillsDir)) {
+    $skillsDir = Join-Path $project $skillsDir
+}
 $arguments = @()
 $arguments += $pythonPrefix
 $arguments += (Join-Path (Join-Path $scriptRoot 'scripts') "$operation.py")
