@@ -1,4 +1,4 @@
-# ato-ai-skill-mem (local-mem)
+# ato-ai-local-mem (local-mem)
 
 Esta guía explica la instalación y el uso de `local-mem`, un Módulo Local de Memoria documental
 Markdown, legible por personas y versionable. La skill consulta únicamente la
@@ -11,12 +11,12 @@ datos de una instancia.
 
 ## Instalación desde Git
 
-El nombre remoto del repositorio se conserva como `ato-ai-skill-mem`. Para que
-el directorio de la skill coincida con el ID `local-mem` exigido por Agent
-Skills, clónalo indicando el destino:
+El slug Git remoto es `ato-ai-local-mem`. Para que el directorio de la skill
+coincida con el ID `local-mem` exigido por Agent Skills, clónalo indicando el
+destino:
 
 ```sh
-git clone git@github.com:AkimboTheOne/ato-ai-skill-mem.git local-mem
+git clone git@github.com:AkimboTheOne/ato-ai-local-mem.git local-mem
 ```
 
 Git usa el directorio indicado en el comando; el repositorio no puede imponer
@@ -37,10 +37,10 @@ Instala o copia los componentes de la skill en una sola carpeta llamada
 referencias operativas de `references/`. Excluye `doc/`, que contiene material
 documental no operativo. La raíz resultante
 contiene tanto la skill como su única wiki.
-No copies configuración local (`.codex/`), metadatos Git (`.git/`), pruebas ni
-artefactos de desarrollo. No ejecutes un bootstrap ni configures un proyecto
-destino. Al activarse para una tarea que necesite contexto duradero, la skill
-verifica `wiki/` y lee solo el dominio pertinente.
+No copies configuración local (`.codex/`, `.agents/`), metadatos Git (`.git/`),
+pruebas ni artefactos de desarrollo. No ejecutes un bootstrap ni configures un
+proyecto destino. Al activarse para una tarea que necesite contexto duradero,
+la skill verifica `wiki/` y lee solo el dominio pertinente.
 
 La lectura no autoriza escrituras. Crear, actualizar, mover o retirar memoria
 requiere una petición humana explícita.

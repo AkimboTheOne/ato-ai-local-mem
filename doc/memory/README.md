@@ -18,7 +18,7 @@ El historial de este repositorio permanece en
 `WIKI_FORMAT` declara el formato `3`. El baseline incluye `AGENTS.md`, las
 carpetas operativas numeradas, `_indexes/`, `_maps/` y `_templates/`. Los
 dominios y sus registros se crean únicamente cuando una instancia los
-necesita; no se precargan con contexto de `ato-ai-skill-mem`.
+necesita; no se precargan con contexto de `ato-ai-local-mem`.
 
 El contrato y las operaciones están descritos en
 [`instance-contract.md`](../../references/instance-contract.md) y

@@ -1,6 +1,6 @@
 interface:
-  display_name: "Módulo Local de Memoria"
-  short_description: "Contexto documentado del proyecto en esta instalación"
+  display_name: "Módulo Local de Memoria (local-mem)"
+  short_description: "Recupera contexto documentado de la memoria local del proyecto"
   default_prompt: "Usa $local-mem para recuperar contexto documentado de esta instalación."
 
 policy:

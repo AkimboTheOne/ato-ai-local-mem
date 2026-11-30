@@ -1,4 +1,4 @@
-# ato-ai-skill-mem
+# ato-ai-local-mem
 
 Este repositorio mantiene el código fuente de la skill `local-mem` y la
 documentación del proyecto. La memoria real de una instalación se guarda en
@@ -23,12 +23,13 @@ Clona el repositorio con `local-mem` como carpeta de destino, para que su
 nombre coincida con el ID técnico de Agent Skills:
 
 ```sh
-git clone git@github.com:AkimboTheOne/ato-ai-skill-mem.git local-mem
+git clone git@github.com:AkimboTheOne/ato-ai-local-mem.git local-mem
 ```
 
 Consulta la [guía completa](doc/skill/installation.md) para copiar los
-componentes, usar la skill y validar sus metadatos. No copies configuración local (`.codex/`): exclúyela junto con metadatos Git (`.git`), pruebas y
-artefactos de desarrollo.
+componentes, usar la skill y validar sus metadatos. No copies configuración
+local (`.codex/`, `.agents/`): exclúyela junto con metadatos Git (`.git`),
+pruebas y artefactos de desarrollo.
 
 Si actualizas una instalación que aún guarda su memoria en `vault/`, sigue la
 [guía de migración manual](references/legacy-wiki-migration.md). La skill no

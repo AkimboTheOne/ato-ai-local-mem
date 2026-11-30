@@ -8,7 +8,7 @@ description: Busca, consulta y mantiene documentos Markdown de este repositorio 
 ## Ámbito y raíz
 
 Esta skill administra únicamente la documentación de `doc/` en el repositorio
-`ato-ai-skill-mem`. No administra la memoria de instalación ni el código,
+`ato-ai-local-mem`. No administra la memoria de instalación ni el código,
 contratos o instrucciones fuente de la raíz.
 
 Resuelve la raíz del repositorio desde la carpeta de esta skill, ubicada en
@@ -16,7 +16,7 @@ Resuelve la raíz del repositorio desde la carpeta de esta skill, ubicada en
 por el directorio de trabajo, el repositorio Git activo ni una búsqueda de
 ancestros. Antes de operar, confirma que en esa raíz:
 
-- `AGENTS.md` identifica el repositorio `ato-ai-skill-mem`;
+- `AGENTS.md` identifica el repositorio `ato-ai-local-mem`;
 - existen `doc/` y `doc/README.md`;
 - `doc/README.md` identifica la documentación de este proyecto.
 

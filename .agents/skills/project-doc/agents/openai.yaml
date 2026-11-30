@@ -1,5 +1,5 @@
 interface:
-  display_name: "Documentación del proyecto"
+  display_name: "Documentación del proyecto (local-mem)"
   short_description: "Busca y mantiene documentos Markdown en doc/."
 policy:
   allow_implicit_invocation: true
