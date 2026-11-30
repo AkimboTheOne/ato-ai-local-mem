@@ -7,7 +7,8 @@ trap 'rm -rf "$TEMP_ROOT"' EXIT
 INSTALL=$TEMP_ROOT/installed-skill
 mkdir -p "$INSTALL"
 cp "$ROOT/SKILL.md" "$ROOT/VERSION" "$ROOT/WIKI_FORMAT" "$INSTALL/"
-cp -R "$ROOT/scripts" "$ROOT/templates" "$ROOT/wiki" "$INSTALL/"
+cp -R "$ROOT/scripts" "$ROOT/templates" "$INSTALL/"
+cp -R "$ROOT/wiki-model" "$INSTALL/wiki"
 
 check_output=$("$ROOT/scripts/wiki.sh" check)
 printf '%s\n' "$check_output" | grep -F 'wiki.state: valid' >/dev/null

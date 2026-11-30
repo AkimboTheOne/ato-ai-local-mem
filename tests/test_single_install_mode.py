@@ -28,7 +28,8 @@ class SingleInstallModeTests(unittest.TestCase):
         self.assertIn('display_name: "Módulo Local de Memoria (local-mem)"', interface)
         self.assertIn("$local-mem", interface)
         self.assertIn("allow_implicit_invocation: true", interface)
-        self.assertIn("ato-ai-local-mem.git local-mem", readme)
+        self.assertIn("ato-ai-local-mem.git", readme)
+        self.assertIn(".agents/skills/local-mem", readme)
 
     def test_two_instances_check_only_their_adjacent_wiki(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -43,7 +44,7 @@ class SingleInstallModeTests(unittest.TestCase):
                 shutil.copy2(ROOT / "VERSION", instance / "VERSION")
                 shutil.copy2(ROOT / "WIKI_FORMAT", instance / "WIKI_FORMAT")
 
-            shutil.copytree(ROOT / "wiki", first_instance / "wiki")
+            shutil.copytree(ROOT / "wiki-model", first_instance / "wiki")
             (second_instance / "wiki").mkdir()
 
             first_check = subprocess.run(
@@ -105,7 +106,7 @@ class SingleInstallModeTests(unittest.TestCase):
         self.assertEqual(tracked.stdout.strip(), "")
         self.assertIn(".codex/", (ROOT / ".gitignore").read_text(encoding="utf-8"))
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("No copies configuración\nlocal (`.codex/`, `.agents/`)", readme)
+        self.assertIn("scripts/install.py", readme)
 
     def test_legacy_wiki_migration_is_manual_and_linked(self) -> None:
         migration = ROOT / "references/legacy-wiki-migration.md"

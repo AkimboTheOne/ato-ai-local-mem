@@ -20,7 +20,7 @@ es el archivo de decisiones ni el historial de este proyecto.
   guardaban en la wiki del repositorio.
 
 La integración con otras superficies anfitrionas permanece histórica; el
-repositorio no declara sincronización ni instalación automática.
+repositorio ofrece instalación y actualización explícitas desde un clon local; no hay sincronización en segundo plano.
 
 ## Skills y ámbitos
 
@@ -34,7 +34,11 @@ vacío.
 es una ayuda local para mantener `doc/`. No administra `wiki/` ni forma parte
 del paquete portable de `local-mem`.
 
+Las ayudas para preparar PRs, revisar cambios y publicar releases también son
+skills locales, fuera del paquete portable. Sus alcances se describen en la
+[documentación de skills](../skill/README.md#skills-locales-de-mantenimiento).
+
 Cada skill mantiene su SemVer por separado: `VERSION` en la raíz corresponde
-a `local-mem`; `.agents/skills/project-doc/VERSION` corresponde a
-`project-doc`. `WIKI_FORMAT` versiona únicamente el layout de memoria y no se
-deriva de ninguna de esas versiones.
+a `local-mem` y cada skill local tiene su propio archivo `VERSION`.
+`WIKI_FORMAT` versiona únicamente el layout de memoria y no se deriva de esas
+versiones.

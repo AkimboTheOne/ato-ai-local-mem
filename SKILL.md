@@ -41,7 +41,6 @@ Elige el flujo por la intención de la petición, no por palabras clave:
 | Leer, proponer, crear o actualizar contenido; planear movimiento, retiro o conversión de Wikilinks | `scripts/content.py`; consulta [content-operations.md](references/content-operations.md). |
 | Diagnosticar o cambiar layout, dominios o registros raíz heredados | `scripts/wiki.sh` o `scripts/wiki.ps1`; consulta [wiki-operations.md](references/wiki-operations.md). |
 | Migrar una instalación que aún usa `vault/` | Consulta [legacy-wiki-migration.md](references/legacy-wiki-migration.md). |
-| Preparar un release de la skill | Consulta [release-readiness.md](references/release-readiness.md). |
 
 ## Autoridad y límites
 

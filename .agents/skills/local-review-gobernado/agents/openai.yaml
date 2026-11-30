@@ -1,0 +1,5 @@
+interface:
+  display_name: "Revisión local gobernada (local-mem)"
+  short_description: "Revisa los cambios del proyecto de forma integral."
+policy:
+  allow_implicit_invocation: true

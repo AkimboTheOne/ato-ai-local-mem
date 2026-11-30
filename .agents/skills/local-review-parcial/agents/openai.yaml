@@ -1,0 +1,5 @@
+interface:
+  display_name: "Revisión parcial local (local-men)"
+  short_description: "Da feedback preliminar sobre un alcance concreto de un PR."
+policy:
+  allow_implicit_invocation: true

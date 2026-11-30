@@ -1,6 +1,6 @@
 # Contrato de la instalación
 
-La carpeta que contiene `SKILL.md` es la raíz operativa y debe incluir `wiki/`, `scripts/` y `templates/`. La skill consulta únicamente esa `wiki/`; no acepta una ruta configurada, manifiesto o segunda raíz. Al instalarla, conserva la carpeta de la skill y su layout base.
+La carpeta que contiene `SKILL.md` es la raíz operativa y debe incluir `wiki/`, `scripts/` y `templates/`. La skill consulta únicamente esa `wiki/`; no acepta una ruta configurada ni una segunda raíz. El manifiesto del instalador registra archivos administrados y no selecciona la memoria. `wiki-model/` es el modelo de instalación; la wiki instalada contiene los datos propios de la instancia.
 
 Si `wiki/` falta, es symlink o tiene un formato incompatible, la consulta se detiene: no busca ni crea otra ubicación. Una instalación anterior con `vault/` requiere [migración manual](legacy-wiki-migration.md); no hay fallback de runtime. `mem/vault/` no es una raíz válida.
 
