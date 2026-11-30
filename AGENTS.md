@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Este repositorio se llama `ato-ai-skill-mem` y contiene en su raíz la skill
+Este repositorio se llama `ato-ai-local-mem` y contiene en su raíz la skill
 `local-mem`. La documentación del proyecto está en `doc/`; `wiki/` contiene
 solo el layout base vacío de memoria, sin datos ni registros del proyecto.
 Al clonar para instalar la skill, usa `local-mem` como directorio de destino,

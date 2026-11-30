@@ -1,6 +1,6 @@
 # Proyecto
 
-`ato-ai-skill-mem` es el repositorio fuente de la skill Agent Skills
+`ato-ai-local-mem` es el repositorio fuente de la skill Agent Skills
 `local-mem`. Mantiene sus instrucciones portables, herramientas de desarrollo,
 plantillas, contratos y validaciones.
 

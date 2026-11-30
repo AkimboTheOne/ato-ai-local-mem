@@ -1,7 +1,7 @@
 # Reglas generales de la memoria
 
 Esta carpeta es el layout base de la memoria local. En el repositorio fuente
-se conserva vacía de datos: las decisiones e historia de `ato-ai-skill-mem`
+se conserva vacía de datos: las decisiones e historia de `ato-ai-local-mem`
 viven en `doc/`. Una instalación activa usa únicamente el `wiki/` adyacente a
 su propio `SKILL.md`. Ese `SKILL.md` define activación, autoridad y
 precedencia. Lee primero `_indexes/INDEX.md`, mapas pertinentes y después solo

@@ -1,6 +1,6 @@
 # Documentación del repositorio
 
-Este árbol contiene la documentación mantenida para el proyecto `ato-ai-skill-mem`:
+Este árbol contiene la documentación mantenida para el proyecto `ato-ai-local-mem`:
 
 - [`project/`](project/README.md): propósito y organización del repositorio.
 - [`memory/`](memory/README.md): separación entre documentación, memoria del
