@@ -113,7 +113,7 @@ class InstallerTests(unittest.TestCase):
 
         plan = self.run_update()
         self.assertEqual(plan.returncode, 0, plan.stderr)
-        self.assertIn('migración explícita WIKI_FORMAT 3→4', plan.stdout)
+        self.assertIn('migración explícita WIKI_FORMAT 3 -> 4', plan.stdout)
         self.assertIn('metadata parcial en 30_resources/legacy.md', plan.stdout)
         self.assertEqual(old_index.read_text(encoding='utf-8'), original_index)
         self.assertFalse(catalog.exists())

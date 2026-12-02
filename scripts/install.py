@@ -187,7 +187,7 @@ def main(mode):
         old_fmt = (target / 'WIKI_FORMAT').read_text(encoding='utf-8').strip()
         if old_fmt != fmt:
             if (old_fmt, fmt) != ('3', '4'):
-                raise ValueError('WIKI_FORMAT diferente; solo se admite la migración explícita 3→4')
+                raise ValueError('WIKI_FORMAT diferente; solo se admite la migración explícita 3 -> 4')
             migration = True
         existing = files(target)
         if not (target / 'wiki').is_dir():
@@ -200,7 +200,7 @@ def main(mode):
             archive_index = wiki / '40_archive/legacy-index.md'
             new_catalog = wiki / '_indexes/catalog.json'
             if not old_index.is_file() or old_index.is_symlink():
-                raise ValueError('falta _indexes/INDEX.md local para la migración 3→4')
+                raise ValueError('falta _indexes/INDEX.md local para la migración 3 -> 4')
             if archive_index.exists() or archive_index.is_symlink():
                 raise ValueError('conflicto: ya existe 40_archive/legacy-index.md')
             if new_catalog.exists() or new_catalog.is_symlink():
@@ -238,7 +238,7 @@ def main(mode):
         for entry in entries:
             print(f'{label}: {entry}')
     if migration:
-        print('Wiki: migración explícita WIKI_FORMAT 3→4')
+        print('Wiki: migración explícita WIKI_FORMAT 3 -> 4')
         print('Wiki: archivar _indexes/INDEX.md en 40_archive/legacy-index.md')
         print('Wiki: convertir {} enlaces de dominio reconocibles'.format(len(json.loads(migration_catalog)['navigation'])))
         print('Wiki: generar _indexes/catalog.json con {} documentos'.format(len(json.loads(migration_catalog)['documents'])))
