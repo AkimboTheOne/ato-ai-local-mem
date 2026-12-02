@@ -8,7 +8,7 @@
 50_daily/.gitkeep
 60_exports/.gitkeep
 AGENTS.md
-_indexes/INDEX.md
+_indexes/catalog.json
 _indexes/action-log.md
 _maps/INDEX.md
 _templates/archive.md

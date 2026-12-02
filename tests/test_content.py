@@ -22,7 +22,7 @@ class ContentOperations(unittest.TestCase):
         shutil.copytree(ROOT / 'wiki-model', self.root / 'wiki')
         shutil.copytree(ROOT / 'doc/memory/history/domains/project-context', self.root / 'wiki/20_domains/project-context', dirs_exist_ok=True)
         self.input = self.root / 'input.md'
-        self.input.write_text('---\nid: note\ntype: resource\nstatus: active\ncreated: 2026-11-17\nupdated: 2026-11-17\nauthor: human\nsources: []\n---\n\n# Nota\n', encoding='utf-8')
+        self.input.write_text('---\nid: note\ntype: resource\nstatus: active\ncreated: 2026-11-17\nupdated: 2026-11-17\nsummary: Nota de recurso\nauthor: human\nsources: []\n---\n\n# Nota\n', encoding='utf-8')
 
     def tearDown(self): self.tmp.cleanup()
 
@@ -78,17 +78,53 @@ class ContentOperations(unittest.TestCase):
         self.run_cli('create', '--path', '30_resources/other.md', '--input', str(self.input), ok=False)
         self.assertFalse((self.root / 'wiki/30_resources/other.md').exists())
 
+    def test_create_and_update_regenerate_typed_catalog(self):
+        self.input.write_text('---\nid: typed\ntype: resource\nstatus: active\ncreated: 2026-11-17\nupdated: 2026-11-17\nsummary: Resumen inicial\nauthor: human\nsources:\n  - source.md\nrelated: []\nsupersedes: null\ncustom_count: 7\ncustom_flag: true\n---\n# Título de prueba\n\nEste texto no se copia al catálogo.\n', encoding='utf-8')
+        self.run_cli('create', '--path', '30_resources/typed.md', '--input', str(self.input))
+        catalog_path = self.root / 'wiki/_indexes/catalog.json'
+        item = next(row for row in json.loads(catalog_path.read_text(encoding='utf-8'))['documents'] if row['path'] == '30_resources/typed.md')
+        self.assertEqual(item['title'], 'Título de prueba')
+        self.assertEqual(item['summary'], 'Resumen inicial')
+        self.assertEqual(item['metadata']['sources'], ['source.md'])
+        self.assertIsNone(item['metadata']['supersedes'])
+        self.assertEqual(item['metadata']['custom_count'], 7)
+        self.assertIs(item['metadata']['custom_flag'], True)
+        self.assertNotIn('Este texto', json.dumps(item, ensure_ascii=False))
+        self.input.write_text(self.input.read_text(encoding='utf-8').replace('Resumen inicial', 'Resumen actualizado'), encoding='utf-8')
+        self.run_cli('update', '--path', '30_resources/typed.md', '--input', str(self.input))
+        item = next(row for row in json.loads(catalog_path.read_text(encoding='utf-8'))['documents'] if row['path'] == '30_resources/typed.md')
+        self.assertEqual(item['summary'], 'Resumen actualizado')
+
+    def test_summary_is_required_and_capped(self):
+        self.input.write_text(self.input.read_text(encoding='utf-8').replace('summary: Nota de recurso\n', ''), encoding='utf-8')
+        self.run_cli('create', '--path', '30_resources/missing-summary.md', '--input', str(self.input), ok=False)
+        self.input.write_text(self.input.read_text(encoding='utf-8').replace('author: human', 'summary: ' + ('x' * 501) + '\nauthor: human'), encoding='utf-8')
+        self.run_cli('create', '--path', '30_resources/long-summary.md', '--input', str(self.input), ok=False)
+
+    def test_reindex_includes_partial_legacy_documents_and_reports_them(self):
+        legacy = self.root / 'wiki/30_resources/legacy.md'
+        legacy.write_text('# Nota heredada\nCuerpo legado\n', encoding='utf-8')
+        result = json.loads(self.run_cli('reindex').stdout)
+        self.assertEqual(result['operation'], 'reindex')
+        self.assertTrue(any(item['path'] == '30_resources/legacy.md' for item in result['warnings']))
+        catalog = json.loads((self.root / 'wiki/_indexes/catalog.json').read_text(encoding='utf-8'))
+        item = next(row for row in catalog['documents'] if row['path'] == '30_resources/legacy.md')
+        self.assertEqual(item['title'], 'Nota heredada')
+        self.assertEqual(item['metadata'], {})
+
     def test_nested_domain_records_cannot_bypass_record_contract(self):
         folder = self.root / 'wiki/20_domains/project-context/records/nested'
         folder.mkdir()
         index = self.root / 'wiki/20_domains/project-context/INDEX.md'
         log = self.root / 'wiki/_indexes/action-log.md'
         index_before, log_before = index.read_bytes(), log.read_bytes()
+        catalog = self.root / 'wiki/_indexes/catalog.json'; catalog_before = catalog.read_bytes()
         path = '20_domains/project-context/records/nested/note.md'
         self.run_cli('create', '--path', path, '--input', str(self.input), ok=False)
         self.assertFalse((self.root / 'wiki' / path).exists())
         self.assertEqual(index.read_bytes(), index_before)
         self.assertEqual(log.read_bytes(), log_before)
+        self.assertEqual(catalog.read_bytes(), catalog_before)
 
     def test_record_index_uses_stable_id_for_arbitrary_headings(self):
         headings = ('Decisión sobre [API](guia.md)', 'Imagen ![logo](logo.png)',
@@ -103,7 +139,7 @@ class ContentOperations(unittest.TestCase):
                 path = f'20_domains/project-context/records/{record_id}.md'
                 body = '' if heading is None else '# ' + heading + '\n'
                 content = (f'---\nid: {record_id}\ntype: decision\nstatus: active\n'
-                           'created: 2026-11-17\nupdated: 2026-11-17\nscope: project\n'
+                           'created: 2026-11-17\nupdated: 2026-11-17\nsummary: Resumen del registro\nscope: project\n'
                            'author: human\nsources: []\nrelated: []\nsupersedes: null\n'
                            'superseded_by: null\n---\n' + body)
                 self.input.write_text(content, encoding='utf-8')
@@ -118,10 +154,11 @@ class ContentOperations(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('content_cli_log', self.root / 'scripts/content.py')
         module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
         path = '20_domains/project-context/records/2026-11-17--test.md'
-        self.input.write_text('---\nid: 2026-11-17--test\ntype: decision\nstatus: active\ncreated: 2026-11-17\nupdated: 2026-11-17\nscope: project\nauthor: human\nsources: []\nrelated: []\nsupersedes: null\nsuperseded_by: null\n---\n# Test\n')
+        self.input.write_text('---\nid: 2026-11-17--test\ntype: decision\nstatus: active\ncreated: 2026-11-17\nupdated: 2026-11-17\nsummary: Resumen de test\nscope: project\nauthor: human\nsources: []\nrelated: []\nsupersedes: null\nsuperseded_by: null\n---\n# Test\n')
         index = self.root / 'wiki/20_domains/project-context/INDEX.md'
         log = self.root / 'wiki/_indexes/action-log.md'
         index_before, log_before = index.read_bytes(), log.read_bytes()
+        catalog = self.root / 'wiki/_indexes/catalog.json'; catalog_before = catalog.read_bytes()
         real_replace = module.os.replace
         def replace(source, destination):
             if Path(destination).resolve() == log.resolve(): raise OSError('simulated log failure')
@@ -132,6 +169,7 @@ class ContentOperations(unittest.TestCase):
         self.assertFalse((self.root / 'wiki' / path).exists())
         self.assertEqual(index.read_bytes(), index_before)
         self.assertEqual(log.read_bytes(), log_before)
+        self.assertEqual(catalog.read_bytes(), catalog_before)
         self.assertFalse((self.root / 'wiki/.local-mem.lock').exists())
 
     def test_template_output_and_unfinished_template(self):
@@ -169,7 +207,7 @@ class ContentOperations(unittest.TestCase):
 
     def test_update_preserves_multiline_sources(self):
         path = '30_resources/multiline.md'
-        value = '---\nid: note\ntype: resource\nstatus: active\ncreated: 2026-11-17\nupdated: 2026-11-17\nauthor: human\nsources:\n  - reference.md\n---\n\n# Note\n'
+        value = '---\nid: note\ntype: resource\nstatus: active\ncreated: 2026-11-17\nupdated: 2026-11-17\nsummary: Referencia\nauthor: human\nsources:\n  - reference.md\n---\n\n# Note\n'
         self.input.write_text(value)
         self.run_cli('create', '--path', path, '--input', str(self.input))
         self.run_cli('update', '--path', path, '--input', str(self.input))
@@ -179,7 +217,8 @@ class ContentOperations(unittest.TestCase):
         record = self.root / 'wiki' / path
         index = self.root / 'wiki/20_domains/project-context/INDEX.md'
         log = self.root / 'wiki/_indexes/action-log.md'
-        original = record.read_text(encoding='utf-8')
+        original = record.read_text(encoding='utf-8').replace('---\n', '---\nsummary: Resumen heredado\n', 1)
+        record.write_text(original, encoding='utf-8')
         self.assertIn('status: active', original)
         for old, new in (('active', 'retired'), ('retired', 'active')):
             with self.subTest(old=old, new=new):
@@ -200,7 +239,9 @@ class ContentOperations(unittest.TestCase):
         self.assertEqual(index.read_bytes(), index_before)
 
     def test_read_supports_index_and_domain_metadata(self):
-        self.assertIn('Índices', self.run_cli('read', '--path', '_indexes/INDEX.md').stdout)
+        self.assertTrue((self.root / 'wiki/_indexes/catalog.json').is_file())
+        catalog = json.loads((self.root / 'wiki/_indexes/catalog.json').read_text(encoding='utf-8'))
+        self.assertEqual(catalog['schema_version'], 1)
         self.assertIn('project-context', self.run_cli('read', '--path', '20_domains/project-context/domain.yml').stdout)
         self.run_cli('read', '--path', '../outside', ok=False)
 
@@ -255,7 +296,7 @@ class ContentOperations(unittest.TestCase):
         self.assertIn('type: daily', output)
         self.assertIn(original, output)
         self.assertEqual(template.read_text(), original)
-        self.input.write_text(output.replace('YYYY-MM-DD', '2026-11-17').replace('DOCUMENT_ID', '2026-11-17').replace('AUTHOR', 'human'))
+        self.input.write_text(output.replace('YYYY-MM-DD', '2026-11-17').replace('DOCUMENT_ID', '2026-11-17').replace('AUTHOR', 'human').replace('SUMMARY', 'Resumen diario'))
         self.run_cli('create', '--path', '50_daily/2026-11-17.md', '--input', str(self.input))
         self.assertIn('Mis notas personalizadas', (self.root / 'wiki/50_daily/2026-11-17.md').read_text())
 
@@ -272,7 +313,7 @@ class ContentOperations(unittest.TestCase):
 
 
     def test_invalid_frontmatter_values_are_rejected(self):
-        base = '---\nid: note\ntype: resource\nstatus: active\ncreated: 2026-11-17\nupdated: 2026-11-17\nauthor: VALUE\nsources: []\n---\n# Note\n'
+        base = '---\nid: note\ntype: resource\nstatus: active\ncreated: 2026-11-17\nupdated: 2026-11-17\nsummary: Note summary\nauthor: VALUE\nsources: []\n---\n# Note\n'
         for value in ('[malformed', '"unterminated', '{bad', 'bad: value'):
             with self.subTest(value=value):
                 self.input.write_text(base.replace('VALUE', value))
@@ -342,14 +383,15 @@ class ContentOperations(unittest.TestCase):
         path = '00_inbox/decisions-pending/legacy.md'
         original = '---\nid: legacy\nstatus: pending\nsource: records/legacy.md\nproposed_domain: null\ncreated: 2026-11-17\n---\n\n# Pending\n'
         document = self.root / 'wiki' / path; document.parent.mkdir(parents=True, exist_ok=True); document.write_text(original)
-        self.input.write_text(original + 'New content\n')
+        updated = original.replace('created: 2026-11-17', 'created: 2026-11-17\nsummary: Decisión pendiente')
+        self.input.write_text(updated + 'New content\n')
         self.run_cli('update', '--path', path, '--input', str(self.input))
-        self.assertEqual(document.read_text(), original + 'New content\n')
+        self.assertEqual(document.read_text(), updated + 'New content\n')
 
     def test_partial_frontmatter_update_preserves_metadata(self):
         path = '30_resources/legacy.md'; document = self.root / 'wiki' / path
         document.write_text('---\ntitle: Existing\n---\n# Original\n')
-        self.input.write_text('---\ntitle: Existing\n---\n# Updated\n')
+        self.input.write_text('---\ntitle: Existing\nsummary: Updated resource\n---\n# Updated\n')
         self.run_cli('update', '--path', path, '--input', str(self.input))
         self.assertEqual(document.read_text(), self.input.read_text())
 
@@ -387,7 +429,7 @@ class ContentOperations(unittest.TestCase):
             encoding='utf-8')
         agents = self.root / 'wiki/AGENTS.md'
         agents.write_text(agents.read_text(encoding='utf-8') + '\n[[nota con espacio|instrucción]]\n', encoding='utf-8')
-        index = self.root / 'wiki/_indexes/INDEX.md'
+        index = self.root / 'wiki/_maps/INDEX.md'
         index.write_text(index.read_text(encoding='utf-8') + '\n[[nota con espacio]]\n', encoding='utf-8')
         obsidian = self.root / 'wiki/.obsidian'
         obsidian.mkdir()

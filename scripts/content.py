@@ -33,7 +33,7 @@ LOCK_PATH = WIKI / '.local-mem.lock'
 LOCK_STREAM = None
 PUBLICATION_STARTED = False
 ROLLBACK_FAILED = False
-PLACEHOLDER = re.compile(r'YYYY-MM-DD|AREA_TITLE|SOURCE_PATH|DOCUMENT_ID|AUTHOR|human \| agent-name|Título de (?:la|el) (?:decisión|convención|lección|contexto)')
+PLACEHOLDER = re.compile(r'YYYY-MM-DD|AREA_TITLE|SOURCE_PATH|DOCUMENT_ID|AUTHOR|SUMMARY|human \| agent-name|Título de (?:la|el) (?:decisión|convención|lección|contexto)')
 
 class OperationError(Exception):
     pass
@@ -148,11 +148,137 @@ def frontmatter(content):
     if any(not value for value in fields.values()): fail('metadatos vacíos')
     return fields
 
-def metadata(content):
+def typed_frontmatter(content):
+    """Convierte el subconjunto de front matter admitido a valores JSON."""
+    def scalar(value):
+        if value.startswith('"'):
+            return json.loads(value)
+        if value.startswith("'"):
+            return value[1:-1].replace("''", "'")
+        if value in ('null', 'Null', 'NULL', '~'): return None
+        if value in ('true', 'True', 'TRUE'): return True
+        if value in ('false', 'False', 'FALSE'): return False
+        if re.fullmatch(r'-?(?:0|[1-9]\d*)', value): return int(value)
+        if re.fullmatch(r'-?(?:0|[1-9]\d*)\.\d+', value): return float(value)
+        return value
+
+    result = {}
+    for key, value in frontmatter(content).items():
+        if value == '[]': result[key] = []
+        elif value == '{}': result[key] = {}
+        elif value.startswith('\n  - '):
+            result[key] = [scalar(line[4:]) for line in value.splitlines() if line.startswith('  - ')]
+        else: result[key] = scalar(value)
+    return result
+
+def catalog_for(wiki_root, legacy_index=None, overrides=None):
+    """Genera el catálogo derivado y avisos sin modificar la wiki."""
+    wiki_root = Path(wiki_root)
+    documents = []
+    overrides = overrides or {}
+    warnings = []
+    included_roots = ('00_inbox', '10_areas', '20_domains', '30_resources',
+                      '40_archive', '50_daily', '60_exports', '_maps')
+    for root_name in included_roots:
+        root = wiki_root / root_name
+        if is_redirect(root): fail('directorio de contenido no local: ' + root_name)
+        if not root.exists(): continue
+        if not root.is_dir(): fail('directorio de contenido inválido: ' + root_name)
+        candidates = {}
+        def traversal_error(error): fail('no se pudo recorrer el contenido: ' + str(error))
+        for folder, dirs, names in os.walk(root, followlinks=False, onerror=traversal_error):
+            dirs.sort(); names.sort()
+            for name in dirs + names:
+                path = Path(folder) / name
+                if is_redirect(path): fail('se rechazan enlaces simbólicos y junctions: ' + path.relative_to(wiki_root).as_posix())
+            for name in names:
+                path = Path(folder) / name
+                if path.suffix.lower() == '.md':
+                    candidates[path.relative_to(wiki_root).as_posix()] = path
+        for relative in overrides:
+            if relative.startswith(root_name + '/') and relative.endswith('.md'):
+                candidates.setdefault(relative, wiki_root / relative)
+        for relative, path in sorted(candidates.items()):
+            if is_redirect(path): fail('se rechazan enlaces simbólicos y junctions: ' + relative)
+            if path.name in ('AGENTS.md', 'INDEX.md', 'legacy-index.md', 'legacy-root-INDEX.md') or '_templates' in path.parts: continue
+            try:
+                content = overrides[relative] if relative in overrides else path.read_text(encoding='utf-8')
+            except (OSError, UnicodeError) as exc:
+                fail('no se pudo leer documento del catálogo: ' + relative + ': ' + str(exc))
+            metadata = {}
+            try:
+                metadata = typed_frontmatter(content)
+            except OperationError as exc:
+                warnings.append({'path': relative, 'reason': str(exc)})
+            required = {'id', 'type', 'status', 'created', 'updated', 'author', 'sources'}
+            if metadata.get('type') in ('decision', 'convention', 'lesson', 'project-context'):
+                required.update(('scope', 'related', 'supersedes', 'superseded_by'))
+            elif metadata.get('type') == 'pending-decision':
+                required.update(('source', 'proposed_domain'))
+            missing = sorted(required - set(metadata))
+            if missing: warnings.append({'path': relative, 'reason': 'faltan propiedades: ' + ', '.join(missing)})
+            body = re.sub(r'\A---\r?\n.*?\r?\n---(?:\r?\n|$)', '', content, count=1, flags=re.S)
+            heading = re.search(r'(?m)^#\s+(.+?)\s*#*\s*$', body)
+            title = heading.group(1).strip() if heading else path.stem
+            summary = metadata.get('summary')
+            if not isinstance(summary, str): summary = ''
+            if 'summary' not in metadata:
+                warnings.append({'path': relative, 'reason': 'falta summary'})
+            elif len(summary) > 500:
+                warnings.append({'path': relative, 'reason': 'summary supera 500 caracteres'})
+            documents.append({'path': relative, 'title': title, 'summary': summary, 'metadata': metadata})
+
+    domains = []
+    domain_root = wiki_root / '20_domains'
+    if domain_root.is_dir():
+        for path in sorted(domain_root.iterdir()):
+            if not path.is_dir() or is_redirect(path): continue
+            metadata_path = path / 'domain.yml'
+            if is_redirect(metadata_path) or not metadata_path.is_file(): continue
+            values = {}
+            for line in metadata_path.read_text(encoding='utf-8').splitlines():
+                match = re.fullmatch(r'(id|title|status):\s*(.*)', line)
+                if match:
+                    key, value = match.groups()
+                    try: values[key] = typed_frontmatter('---\n' + key + ': ' + value + '\n---\n')['id' if key == 'id' else key]
+                    except (OperationError, ValueError, json.JSONDecodeError): values[key] = value
+            domain_id = values.get('id', path.name)
+            if isinstance(domain_id, str):
+                domains.append({'id': domain_id, 'title': values.get('title', domain_id),
+                                'status': values.get('status', ''), 'path': path.relative_to(wiki_root).as_posix()})
+
+    navigation = []
+    if legacy_index is None:
+        candidate = wiki_root / '40_archive/legacy-index.md'
+        if candidate.is_file(): legacy_index = candidate
+    if legacy_index and Path(legacy_index).is_file():
+        domain_paths = {item['path'] for item in domains}
+        text = Path(legacy_index).read_text(encoding='utf-8')
+        for match in re.finditer(r'\[([^\]]+)\]\(([^)]+)\)', text):
+            label, target = match.groups()
+            target = target.split('#', 1)[0].removeprefix('./').rstrip('/')
+            if target.startswith('../'):
+                target = posixpath.normpath(posixpath.join('_indexes', target))
+            if target in domain_paths:
+                navigation.append({'label': label, 'path': target})
+    return {'schema_version': 1, 'domains': domains, 'documents': documents,
+            'navigation': navigation, 'warnings': warnings}
+
+def catalog_bytes(wiki_root, legacy_index=None, overrides=None):
+    return (json.dumps(catalog_for(wiki_root, legacy_index, overrides), ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+
+def metadata(content, require_summary=True):
     data = frontmatter(content)
     required = {'id', 'type', 'status', 'created', 'updated', 'scope', 'author', 'sources', 'related', 'supersedes', 'superseded_by'}
+    if require_summary: required.add('summary')
     if not required.issubset(data): fail('metadatos incompletos')
     return data
+
+def validate_summary(content):
+    typed = typed_frontmatter(content)
+    summary = typed.get('summary')
+    if not isinstance(summary, str) or not summary.strip(): fail('summary debe ser texto no vacío')
+    if len(summary) > 500: fail('summary supera 500 caracteres')
 
 def validate_document(content):
     fields = frontmatter(content)
@@ -162,10 +288,12 @@ def validate_document(content):
         try: dt.date.fromisoformat(fields[key])
         except ValueError: fail('fecha inválida: ' + key)
     if fields['updated'] < fields['created']: fail('updated precede a created')
+    validate_summary(content)
     return fields
 
-def validate_record(path, content):
-    data = metadata(content)
+def validate_record(path, content, require_summary=True):
+    if require_summary: validate_summary(content)
+    data = metadata(content, require_summary=require_summary)
     if data['id'] != path.stem or data['status'] not in ('active', 'retired'):
         fail('identidad o estado de registro inválido')
     for key in ('created', 'updated'):
@@ -196,8 +324,10 @@ def validate_legacy_pending(path, content):
     match = re.match(r'\A---\r?\n(.*?)\r?\n---(?:\r?\n|$)', content, re.S)
     if not match: return None
     fields = frontmatter(content)
-    if set(fields) != {'id', 'status', 'source', 'proposed_domain', 'created'}: return None
+    allowed = {'id', 'status', 'source', 'proposed_domain', 'created'}
+    if set(fields) not in (allowed, allowed | {'summary'}): return None
     if not all(fields.values()) or fields['status'] not in ('pending', 'retired'): return None
+    if 'summary' in fields: validate_summary(content)
     try: dt.date.fromisoformat(fields['created'])
     except ValueError: return None
     return fields
@@ -689,7 +819,7 @@ def publish(changes, snapshots=None, modes=None):
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=['template', 'read', 'create', 'update', 'plan-move', 'plan-retire', 'move', 'retire', 'plan-links', 'apply-links'])
+    parser.add_argument('operation', choices=['template', 'read', 'create', 'update', 'reindex', 'plan-move', 'plan-retire', 'move', 'retire', 'plan-links', 'apply-links'])
     parser.add_argument('--path')
     parser.add_argument('--type', choices=sorted(TEMPLATES))
     parser.add_argument('--input')
@@ -718,6 +848,26 @@ def main(args):
         template = TEMPLATES[args.type]
         if template.is_relative_to(WIKI): template = read_path(template.relative_to(WIKI).as_posix())
         sys.stdout.buffer.write(prepare_template(args.type, template)); return
+    if args.operation == 'reindex':
+        if args.path or args.type or args.input or args.destination or args.plan:
+            fail('reindex no admite argumentos adicionales')
+        catalog = WIKI / '_indexes/catalog.json'
+        log = read_path('_indexes/action-log.md')
+        log_bytes = regular(log)
+        timestamp = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
+        entry = f'{timestamp} | reindex | "_indexes/catalog.json" | operator\n'
+        changes = {
+            catalog: catalog_bytes(WIKI),
+            log: log_bytes + (b'\n' if log_bytes and not log_bytes.endswith(b'\n') else b'') + entry.encode('utf-8'),
+        }
+        if LOCK_STREAM is not None:
+            LOCK_STREAM.write(json.dumps({'stage': 'prepared', 'paths': [str(p.relative_to(WIKI)) for p in changes]}, ensure_ascii=False) + '\n')
+            LOCK_STREAM.flush(); os.fsync(LOCK_STREAM.fileno())
+        for path in changes: snapshot(path)
+        publish(changes, {path: SNAPSHOTS[path] for path in changes})
+        data = json.loads(changes[catalog].decode('utf-8'))
+        print(json.dumps({'operation': 'reindex', 'documents': len(data['documents']), 'warnings': data['warnings']}, ensure_ascii=False))
+        return
     if args.type or not args.path: fail('se requiere --path y --type solo se usa con template')
     if (args.operation in ('create', 'update')) != bool(args.input) or (args.operation in ('move', 'plan-move')) != bool(args.destination):
         fail('argumentos incompatibles con la operación')
@@ -750,6 +900,7 @@ def main(args):
             validate_document(content)
         if args.operation == 'update':
             old_content = read_text(source)
+            validate_summary(content)
             if old_content.startswith('---\n') or old_content.startswith('---\r\n'):
                 legacy = validate_legacy_pending(source, old_content)
                 if legacy is not None:
@@ -761,14 +912,14 @@ def main(args):
                     required = {'id', 'type', 'status', 'created', 'updated', 'author', 'sources'}
                     new_fields = validate_document(content) if required.issubset(old_fields) else frontmatter(content)
                     for key, value in old_fields.items():
-                        if key not in ('updated', 'status') and new_fields.get(key) != value:
+                        if key not in ('updated', 'status', 'summary') and new_fields.get(key) != value:
                             fail('metadato protegido: ' + key)
             if not set(LINK.findall(old_content)).issubset(set(LINK.findall(content))):
                 fail('la actualización elimina enlaces existentes')
         if domain:
             new = validate_record(source, content)
             if args.operation == 'update':
-                old = validate_record(source, old_content)
+                old = validate_record(source, old_content, require_summary=False)
                 for key in ('id', 'status', 'created', 'author', 'sources', 'related', 'supersedes', 'superseded_by'):
                     if old[key] != new[key]: fail('metadato protegido: ' + key)
             else:
@@ -778,6 +929,8 @@ def main(args):
                 line = '- [' + source.stem + '](records/' + source.name + ')'
                 changes[index] = index_section(index_bytes.decode('utf-8'), line).encode('utf-8')
         changes[source] = content.encode('utf-8')
+        changes[WIKI / '_indexes/catalog.json'] = catalog_bytes(
+            WIKI, overrides={source.relative_to(WIKI).as_posix(): content})
     log = read_path('_indexes/action-log.md')
     log_bytes = regular(log)
     timestamp = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
@@ -831,7 +984,7 @@ def run_locked(args):
 if __name__ == '__main__':
     try:
         args = parse_args()
-        if args.operation in ('create', 'update', 'apply-links'):
+        if args.operation in ('create', 'update', 'reindex', 'apply-links'):
             run_locked(args)
         else:
             main(args)

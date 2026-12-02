@@ -4,6 +4,7 @@ type: decision
 status: active
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
+summary: "SUMMARY"
 scope: project
 author: human | agent-name
 sources: []

@@ -37,7 +37,7 @@ function Initialize-Layout {
     foreach ($directory in @('00_inbox/decisions-pending','10_areas','20_domains','30_resources','40_archive','50_daily','60_exports','_indexes','_maps','_templates')) { [System.IO.Directory]::CreateDirectory((Join-Path $Wiki $directory)) | Out-Null }
     Copy-IfMissing (Join-Path $layout 'AGENTS.md') (Join-Path $Wiki 'AGENTS.md')
     foreach ($name in @('domain.yml','domain-AGENTS.md','domain-INDEX.md','area.md','daily.md','pending-decision.md','export.md','resource.md','map.md','archive.md')) { Copy-IfMissing (Join-Path $layout $name) (Join-Path $Wiki "_templates/$name") }
-    if (-not (Test-Path -LiteralPath (Join-Path $Wiki '_indexes/INDEX.md'))) { [System.IO.File]::WriteAllText((Join-Path $Wiki '_indexes/INDEX.md'), '# Índices de la wiki') }
+    Copy-IfMissing (Join-Path $layout 'catalog.json') (Join-Path $Wiki '_indexes/catalog.json')
     if (-not (Test-Path -LiteralPath (Join-Path $Wiki '_indexes/action-log.md'))) { [System.IO.File]::WriteAllText((Join-Path $Wiki '_indexes/action-log.md'), '# Registro de acciones' + [Environment]::NewLine) }
     if (-not (Test-Path -LiteralPath (Join-Path $Wiki '_maps/INDEX.md'))) { [System.IO.File]::WriteAllText((Join-Path $Wiki '_maps/INDEX.md'), '# Mapas de la wiki') }
 }
@@ -74,11 +74,14 @@ function Test-Wiki {
     $formatPath = Join-Path $skillRoot 'WIKI_FORMAT'
     if (-not (Test-LocalFile $formatPath)) { Fail 'falta WIKI_FORMAT local en la raíz de la skill' }
     $wikiFormat = (Get-Content -LiteralPath $formatPath -Raw).Trim()
-    if ($wikiFormat -ne '3') { Fail "formato de wiki incompatible: $wikiFormat (compatible: 3)" }
+    if ($wikiFormat -ne '4') { Fail "formato de wiki incompatible: $wikiFormat (compatible: 4)" }
     if (-not (Test-LocalFile (Join-Path $Wiki 'AGENTS.md'))) { Fail 'falta archivo local wiki/AGENTS.md' }
-    if (Test-Path -LiteralPath (Join-Path $Wiki 'INDEX.md')) { Fail 'INDEX.md raíz heredado; archívalo antes de validar formato 3' }
+    if (Test-Path -LiteralPath (Join-Path $Wiki 'INDEX.md')) { Fail 'INDEX.md raíz heredado; archívalo antes de validar formato 4' }
     foreach ($directory in @('00_inbox','10_areas','20_domains','30_resources','40_archive','50_daily','60_exports','_indexes','_maps','_templates')) { if (-not (Test-LocalDirectory (Join-Path $Wiki $directory))) { Fail "falta directorio local: $directory" } }
-    foreach ($file in @('_indexes/INDEX.md','_indexes/action-log.md','_maps/INDEX.md')) { if (-not (Test-LocalFile (Join-Path $Wiki $file))) { Fail "falta archivo canónico local: $file" } }
+    foreach ($file in @('_indexes/catalog.json','_indexes/action-log.md','_maps/INDEX.md')) { if (-not (Test-LocalFile (Join-Path $Wiki $file))) { Fail "falta archivo canónico local: $file" } }
+    try { $catalog = Get-Content -LiteralPath (Join-Path $Wiki '_indexes/catalog.json') -Raw | ConvertFrom-Json }
+    catch { Fail "catálogo JSON ausente o inválido: $($_.Exception.Message)" }
+    if ($catalog.schema_version -ne 1 -or $null -eq $catalog.documents -or $null -eq $catalog.domains) { Fail 'catálogo JSON incompatible' }
     foreach ($file in @('domain.yml','domain-AGENTS.md','domain-INDEX.md','area.md','daily.md','pending-decision.md','export.md','resource.md','map.md','archive.md')) { if (-not (Test-LocalFile (Join-Path $Wiki "_templates/$file"))) { Fail "falta plantilla canónica local: $file" } }
     $ids = @{}
     $domainsPath = Join-Path $Wiki '20_domains'

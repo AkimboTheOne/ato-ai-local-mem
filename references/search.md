@@ -1,20 +1,22 @@
 # Búsqueda local
 
-Usa `scripts/search.py` para localizar evidencia en la `wiki/` adyacente. Sin `--domain`, busca en toda la wiki; con él, limita al dominio indicado.
+Usa `scripts/search.py` para localizar evidencia en la `wiki/` adyacente. Por defecto consulta `_indexes/catalog.json` para filtrar candidatos por título, resumen y propiedades del front matter. El resultado no reemplaza la lectura de los documentos seleccionados.
 
 ```sh
-python3 scripts/search.py 'decisión de arquitectura' --mode text
+python3 scripts/search.py 'decisión de arquitectura'
 python3 scripts/search.py 'decisi[oó]n.*arquitectura' --mode regex --domain project-context
-python3 scripts/search.py 'organizar memoria local' --mode language
+python3 scripts/search.py 'organizar memoria local' --mode language --limit 10
 python3 scripts/search.py 'routing' --scope indexes
+python3 scripts/search.py 'criterio del cuerpo' --scope content
 ```
 
-- `text`: frase literal por línea, sin distinguir mayúsculas ni tildes.
-- `regex`: expresión regular de Python por línea, sin distinguir mayúsculas.
-- `language`: coincidencia léxica por términos normalizados; ordena por términos distintos, no interpreta intención, sinónimos ni similitud semántica.
-- `--scope content|indexes|headers`: Markdown/YAML; solo `INDEX.md` y `_indexes/`; o front matter, encabezados y YAML. Default: `content`.
+- `text`: frase literal, sin distinguir mayúsculas ni tildes.
+- `regex`: expresión regular de Python, sin distinguir mayúsculas.
+- `language`: coincidencia léxica por términos normalizados; ordena por términos distintos y no interpreta intención, sinónimos ni similitud semántica.
+- `--scope catalog|content|indexes|headers`: el catálogo JSON (default); Markdown/YAML de toda la wiki; solo `INDEX.md` y `_indexes/`; o front matter, encabezados y YAML.
+- `--domain`: limita al dominio indicado. En el catálogo, solo devuelve documentos bajo `20_domains/<id>/`.
 - `--limit`: 1–100 documentos; default 20.
 
-Devuelve JSON con ruta relativa, puntuación y hasta cinco líneas numeradas por documento. En `text` y `regex`, la puntuación cuenta líneas coincidentes; en `language`, cuenta términos consultados distintos encontrados. No representa confianza. Sin resultados devuelve una lista vacía. Consulta vacía, regex inválida, dominio/archivo ilegible o symlink detienen la búsqueda con error.
+Los resultados del catálogo incluyen ruta, título, resumen, el resto de las propiedades del front matter y los nombres de los campos coincidentes. Los resultados de `content`, `indexes` y `headers` incluyen rutas, puntuación y hasta cinco líneas numeradas por documento. En `text` y `regex`, la puntuación del catálogo cuenta campos coincidentes; en `language`, cuenta términos consultados distintos. Ninguna puntuación representa confianza.
 
-La búsqueda es de solo lectura: inspecciona archivos al ejecutarse, sin red, índices ni caché. No habilita routing ni escritura automática.
+La búsqueda es de solo lectura. El catálogo se actualiza con `content.py create` y `update`; ejecuta `python3 scripts/content.py reindex` tras ediciones manuales o cambios estructurales que alteren rutas o dominios. Los documentos heredados pueden aparecer sin metadata o resumen. El alcance `content` conserva la búsqueda exhaustiva del cuerpo. No hay red, embeddings, búsqueda semántica ni routing automático. Una consulta vacía, regex inválida, dominio/archivo ilegible, catálogo inválido o symlink detiene la búsqueda con error.

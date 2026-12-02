@@ -7,7 +7,7 @@ format: 1
 
 Esta carpeta contiene la memoria documental de la instalación. La skill usa
 únicamente el `wiki/` adyacente a su propio `SKILL.md`. Ese `SKILL.md` define activación, autoridad y
-precedencia. Lee primero `_indexes/INDEX.md`, mapas pertinentes y después solo
+precedencia. Consulta `_indexes/catalog.json`, mapas pertinentes y después solo
 el dominio necesario.
 
 ## Reglas

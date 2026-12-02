@@ -6,6 +6,7 @@ source: SOURCE_PATH
 proposed_domain: null
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
+summary: "SUMMARY"
 author: AUTHOR
 sources: []
 ---

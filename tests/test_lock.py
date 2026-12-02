@@ -18,7 +18,7 @@ class LockTests(unittest.TestCase):
         for name in ('SKILL.md', 'WIKI_FORMAT', 'VERSION'):
             shutil.copy(ROOT / name, self.root / name)
         self.input = self.root / 'input.md'
-        self.input.write_text('---\nid: example\ntype: resource\nstatus: active\ncreated: 2026-11-17\nupdated: 2026-11-17\nauthor: human\nsources: []\n---\n# Example\n')
+        self.input.write_text('---\nid: example\ntype: resource\nstatus: active\ncreated: 2026-11-17\nupdated: 2026-11-17\nsummary: Example resource\nauthor: human\nsources: []\n---\n# Example\n')
         self.lock = self.root / 'wiki/.local-mem.lock'
 
     def tearDown(self): self.tmp.cleanup()
@@ -35,7 +35,7 @@ class LockTests(unittest.TestCase):
         if shutil.which('pwsh'):
             p = subprocess.run(['pwsh', '-NoProfile', '-File', str(self.root / 'scripts/wiki.ps1'), 'init-layout'], capture_output=True, text=True)
             self.assertNotEqual(p.returncode, 0); self.assertIn('bloqueada', p.stderr)
-        self.assertEqual(self.cli('read', '--path', '_indexes/INDEX.md').returncode, 0)
+        self.assertEqual(subprocess.run([sys.executable, str(self.root / 'scripts/search.py'), 'missing'], capture_output=True).returncode, 0)
         self.assertEqual(self.lock.read_text(), 'operation: existing\n')
 
     def test_python_success_and_validation_failure_release_lock(self):

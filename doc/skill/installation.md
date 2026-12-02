@@ -48,8 +48,10 @@ actualizador exige una instalación existente con manifiesto. En actualizaciones
 agregan archivos del modelo que falten; las diferencias de archivos existentes
 se muestran para revisión y no se sustituyen. El manifiesto
 `.local-mem-install.json` registra los archivos de la skill administrados y
-sus huellas. Si se modificaron, falta el manifiesto o cambia `WIKI_FORMAT`, el
-actualizador se detiene y requiere revisión o migración manual. No actualiza
+sus huellas. Si se modificaron o falta el manifiesto, el actualizador se detiene
+y requiere revisión. Para `WIKI_FORMAT` 3→4 prepara una migración explícita,
+muestra los documentos con metadata parcial y archiva el índice anterior; otros
+cambios de formato requieren migración manual. No actualiza
 un clon Git anidado ni adopta instalaciones anteriores automáticamente.
 Las huellas del formato actual normalizan finales CRLF a LF; el actualizador
 también reconoce conversiones de finales de línea en manifiestos anteriores.
@@ -93,7 +95,8 @@ escrituras; crear o modificar contenido requiere una petición humana explícita
 
 ## Wiki
 
-El formato `3` organiza la memoria con `wiki/AGENTS.md`, índices, mapas y
+El formato `4` organiza la memoria con `wiki/AGENTS.md`, el catálogo JSON,
+índices de dominio, mapas y
 dominios `20_domains/<id>/`. Cada dominio es una unidad Markdown con metadata,
 índice, registros y recursos. El contrato completo está en
 [instance-contract.md](../../references/instance-contract.md).

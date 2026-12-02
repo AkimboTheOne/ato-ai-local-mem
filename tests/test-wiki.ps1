@@ -68,7 +68,7 @@ try {
     $formatPath = Join-Path $install 'WIKI_FORMAT'
     [System.IO.File]::WriteAllText($formatPath, '99')
     Assert-Fails { & (Join-Path $install 'scripts/wiki.ps1') check } 'formato incompatible'
-    [System.IO.File]::WriteAllText($formatPath, '3')
+    [System.IO.File]::WriteAllText($formatPath, '4')
     & (Join-Path $install 'scripts/wiki.ps1') check
     Write-Output 'pruebas de wiki raíz única superadas'
 }

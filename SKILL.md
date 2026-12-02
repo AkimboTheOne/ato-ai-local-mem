@@ -29,7 +29,8 @@ consultar esa memoria; sugiere revisar/restaurar la instalación o, si aún usa
 `vault/`, seguir la [migración manual](references/legacy-wiki-migration.md).
 Detén la consulta: no inicialices ni cambies el formato de la wiki, ni busques
 otra ubicación. La recomendación no autoriza una escritura. Con una estructura
-válida, lee solo reglas, índices, mapas, metadata y registros pertinentes;
+válida, consulta `_indexes/catalog.json` y lee solo mapas, metadata y registros
+pertinentes;
 nunca cargues todos los registros por defecto.
 
 Elige el flujo por la intención de la petición, no por palabras clave:

@@ -78,6 +78,54 @@ class InstallerTests(unittest.TestCase):
         (self.source / 'WIKI_FORMAT').write_text('999\n')
         self.assertNotEqual(self.run_update('--apply').returncode, 0)
 
+    def test_update_migrates_format_three_with_review_and_archives_global_index(self):
+        self.assertEqual(self.run_install('--apply').returncode, 0)
+        manifest_path = self.dest / '.local-mem-install.json'
+        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+        format_path = self.dest / 'WIKI_FORMAT'
+        format_path.write_text('3\n', encoding='utf-8')
+        manifest['files']['WIKI_FORMAT'] = hashlib.sha256(format_path.read_bytes()).hexdigest()
+        manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+        catalog = self.dest / 'wiki/_indexes/catalog.json'
+        catalog.unlink()
+        old_index = self.dest / 'wiki/_indexes/INDEX.md'
+        original_index = '# Índices\n\n## Dominios\n- [Engineering](../20_domains/engineering/)\n'
+        old_index.write_text(original_index, encoding='utf-8')
+        domain = self.dest / 'wiki/20_domains/engineering'
+        domain.mkdir()
+        (domain / 'domain.yml').write_text('format: 1\nid: engineering\ntitle: Engineering\nstatus: active\nscope: contextual\nareas: []\nrouting:\n  rules: []\n', encoding='utf-8')
+        (domain / 'AGENTS.md').write_text('# Dominio: Engineering\n', encoding='utf-8')
+        shutil.copy2(self.source / 'templates/wiki-layout/domain-INDEX.md', domain / 'INDEX.md')
+        (domain / 'records').mkdir()
+        (domain / 'resources').mkdir()
+        legacy = self.dest / 'wiki/30_resources/legacy.md'
+        legacy.write_text('# Nota antigua\nTexto heredado.\n', encoding='utf-8')
+        archive = self.dest / 'wiki/40_archive/legacy-index.md'
+        archive.write_text('archivo local', encoding='utf-8')
+        blocked = self.run_update()
+        self.assertNotEqual(blocked.returncode, 0)
+        self.assertIn('ya existe 40_archive/legacy-index.md', blocked.stderr)
+        self.assertEqual(old_index.read_text(encoding='utf-8'), original_index)
+        archive.unlink()
+
+        plan = self.run_update()
+        self.assertEqual(plan.returncode, 0, plan.stderr)
+        self.assertIn('migración explícita WIKI_FORMAT 3→4', plan.stdout)
+        self.assertIn('metadata parcial en 30_resources/legacy.md', plan.stdout)
+        self.assertEqual(old_index.read_text(encoding='utf-8'), original_index)
+        self.assertFalse(catalog.exists())
+
+        applied = self.run_update('--apply')
+        self.assertEqual(applied.returncode, 0, applied.stderr)
+        self.assertEqual((self.dest / 'WIKI_FORMAT').read_text(encoding='utf-8').strip(), '4')
+        self.assertFalse((self.dest / 'wiki/_indexes/INDEX.md').exists())
+        self.assertEqual((self.dest / 'wiki/40_archive/legacy-index.md').read_text(encoding='utf-8'), original_index)
+        migrated = json.loads((self.dest / 'wiki/_indexes/catalog.json').read_text(encoding='utf-8'))
+        self.assertEqual(migrated['navigation'], [{'label': 'Engineering', 'path': '20_domains/engineering'}])
+        self.assertTrue(any(item['path'] == '30_resources/legacy.md' for item in migrated['warnings']))
+        check = subprocess.run(['sh', str(self.dest / 'scripts/wiki.sh'), 'check'], capture_output=True, text=True)
+        self.assertEqual(check.returncode, 0, check.stderr)
+
     def test_installed_wiki_is_visible_to_host_git(self):
         subprocess.run(['git', 'init', '-q', str(self.project)], check=True)
         result = self.run_install('--apply')
@@ -107,7 +155,7 @@ class InstallerTests(unittest.TestCase):
             self.assertTrue((self.dest / name).is_file(), name)
         for command in ([sys.executable, str(self.dest / 'scripts/search.py'), 'memoria', '--scope', 'indexes'],
                         [sys.executable, str(self.dest / 'scripts/content.py'), 'template', '--type', 'decision'],
-                        [sys.executable, str(self.dest / 'scripts/content.py'), 'read', '--path', '_indexes/INDEX.md']):
+                        [sys.executable, str(self.dest / 'scripts/content.py'), 'reindex']):
             result = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
         for shell in (['sh', str(self.dest / 'scripts/wiki.sh')],
@@ -220,7 +268,7 @@ class InstallerTests(unittest.TestCase):
     def test_new_wiki_accepts_pending_decision(self):
         self.assertEqual(self.run_install('--apply').returncode, 0)
         document = self.root / 'pending.md'
-        document.write_text('---\nid: pending\ntype: pending-decision\nstatus: pending\ncreated: 2026-11-17\nupdated: 2026-11-17\nauthor: human\nsources: []\n---\n\n# Pendiente\n', encoding='utf-8')
+        document.write_text('---\nid: pending\ntype: pending-decision\nstatus: pending\ncreated: 2026-11-17\nupdated: 2026-11-17\nsummary: Decisión por resolver\nauthor: human\nsources: []\n---\n\n# Pendiente\n', encoding='utf-8')
         result = subprocess.run([sys.executable, str(self.dest / 'scripts/content.py'), 'create',
                                  '--path', '00_inbox/decisions-pending/pending.md', '--input', str(document)],
                                 text=True, capture_output=True)
