@@ -37,7 +37,11 @@ function Initialize-Layout {
     foreach ($directory in @('00_inbox/decisions-pending','10_areas','20_domains','30_resources','40_archive','50_daily','60_exports','_indexes','_maps','_templates')) { [System.IO.Directory]::CreateDirectory((Join-Path $Wiki $directory)) | Out-Null }
     Copy-IfMissing (Join-Path $layout 'AGENTS.md') (Join-Path $Wiki 'AGENTS.md')
     foreach ($name in @('domain.yml','domain-AGENTS.md','domain-INDEX.md','area.md','daily.md','pending-decision.md','export.md','resource.md','map.md','archive.md')) { Copy-IfMissing (Join-Path $layout $name) (Join-Path $Wiki "_templates/$name") }
-    Copy-IfMissing (Join-Path $layout 'catalog.json') (Join-Path $Wiki '_indexes/catalog.json')
+    $catalogPath = Join-Path $Wiki '_indexes/catalog.json'
+    if (-not (Test-Path -LiteralPath $catalogPath)) {
+        Copy-Item -LiteralPath (Join-Path $layout 'catalog.json') -Destination $catalogPath
+        Write-Warning 'Se creó un catálogo vacío; si la wiki ya contiene documentos, ejecuta content.py reindex antes de buscar.'
+    }
     if (-not (Test-Path -LiteralPath (Join-Path $Wiki '_indexes/action-log.md'))) { [System.IO.File]::WriteAllText((Join-Path $Wiki '_indexes/action-log.md'), '# Registro de acciones' + [Environment]::NewLine) }
     if (-not (Test-Path -LiteralPath (Join-Path $Wiki '_maps/INDEX.md'))) { [System.IO.File]::WriteAllText((Join-Path $Wiki '_maps/INDEX.md'), '# Mapas de la wiki') }
 }
@@ -81,7 +85,7 @@ function Test-Wiki {
     foreach ($file in @('_indexes/catalog.json','_indexes/action-log.md','_maps/INDEX.md')) { if (-not (Test-LocalFile (Join-Path $Wiki $file))) { Fail "falta archivo canónico local: $file" } }
     try { $catalog = Get-Content -LiteralPath (Join-Path $Wiki '_indexes/catalog.json') -Raw | ConvertFrom-Json }
     catch { Fail "catálogo JSON ausente o inválido: $($_.Exception.Message)" }
-    if ($catalog.schema_version -ne 1 -or $null -eq $catalog.documents -or $null -eq $catalog.domains) { Fail 'catálogo JSON incompatible' }
+    if ($catalog.schema_version -ne 1 -or $catalog.documents -isnot [System.Array] -or $catalog.domains -isnot [System.Array]) { Fail 'catálogo JSON incompatible' }
     foreach ($file in @('domain.yml','domain-AGENTS.md','domain-INDEX.md','area.md','daily.md','pending-decision.md','export.md','resource.md','map.md','archive.md')) { if (-not (Test-LocalFile (Join-Path $Wiki "_templates/$file"))) { Fail "falta plantilla canónica local: $file" } }
     $ids = @{}
     $domainsPath = Join-Path $Wiki '20_domains'

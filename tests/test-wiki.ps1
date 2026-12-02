@@ -24,6 +24,12 @@ try {
     Assert-Fails { & (Join-Path $install 'scripts/wiki.ps1') check -Target $temp } 'selector -Target'
     Assert-Fails { & (Join-Path $install 'scripts/wiki.ps1') check -Source } 'selector -Source'
 
+    $catalogPath = Join-Path $install 'wiki/_indexes/catalog.json'
+    $catalogOriginal = [System.IO.File]::ReadAllText($catalogPath)
+    [System.IO.File]::WriteAllText($catalogPath, '{"schema_version":1,"documents":{},"domains":{}}')
+    Assert-Fails { & (Join-Path $install 'scripts/wiki.ps1') check } 'tipos de catálogo incompatibles'
+    [System.IO.File]::WriteAllText($catalogPath, $catalogOriginal)
+
     $domainTemplatePath = Join-Path $install 'templates/wiki-layout/domain-AGENTS.md'
     $domainTemplate = [System.IO.File]::ReadAllText($domainTemplatePath)
     foreach ($lineEnding in @("`n", "`r`n")) {
@@ -41,6 +47,14 @@ try {
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $root 'wiki/20_domains/isolated'))) 'se modificó la wiki del repositorio anfitrión'
     & (Join-Path $install 'scripts/wiki.ps1') check
 
+    $samplePath = Join-Path $install 'wiki/10_areas/sample.md'
+    [System.IO.File]::WriteAllText($samplePath, "---`nid: sample`ntype: lesson`nstatus: active`ncreated: 2026-12-01`nupdated: 2026-12-01`nsummary: reindex-warning-sentinel`nsources: []`n---`n# Sample`n")
+    Remove-Item -LiteralPath $catalogPath
+    $initOutput = (& (Join-Path $install 'scripts/wiki.ps1') init-layout 3>&1 | Out-String)
+    Assert-True ($initOutput.Contains('content.py reindex')) 'la inicialización no avisó que el catálogo debía reconstruirse'
+    & python3 (Join-Path $install 'scripts/content.py') reindex | Out-Null
+    $searchOutput = (& python3 (Join-Path $install 'scripts/search.py') sample | Out-String)
+    Assert-True ($searchOutput.Contains('10_areas/sample.md')) "reindex no publicó el documento en el catálogo: $searchOutput"
     & (Join-Path $install 'scripts/wiki.ps1') init-layout
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $install 'wiki/99_runtime'))) 'el layout creó una reserva RAG'
 

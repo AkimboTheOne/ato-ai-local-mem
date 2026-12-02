@@ -23,7 +23,7 @@ PORTABLE_FILES = (
     'templates/records/convention.md', 'templates/records/decision.md',
     'templates/records/lesson.md', 'templates/records/project-context.md',
     'templates/wiki-layout/AGENTS.md', 'templates/wiki-layout/archive.md',
-    'templates/wiki-layout/area.md', 'templates/wiki-layout/daily.md',
+    'templates/wiki-layout/area.md', 'templates/wiki-layout/catalog.json', 'templates/wiki-layout/daily.md',
     'templates/wiki-layout/domain-AGENTS.md', 'templates/wiki-layout/domain-INDEX.md',
     'templates/wiki-layout/domain.yml', 'templates/wiki-layout/export.md',
     'templates/wiki-layout/map.md', 'templates/wiki-layout/pending-decision.md',

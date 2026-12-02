@@ -12,7 +12,7 @@ Los scripts actúan solo sobre `wiki/` junto a la skill. No aceptan `--source`, 
 
 PowerShell: `scripts/wiki.ps1 check`, `init-layout` y `create-domain -Id arquitectura -Title Arquitectura`.
 
-`check` es de solo lectura: valida layout, el esquema de `_indexes/catalog.json` e identidad de dominios, pero no repara. `init-layout` agrega solo elementos ausentes. `create-domain` crea un paquete nuevo bajo `20_domains/<id>/` y falla si existe. Ambas escrituras requieren petición explícita y no sobrescriben. El dominio nuevo empieza con `routing.rules: []`; completa propósito, límites, vocabulario y fuentes antes de registrar conocimiento. Aplica las reglas de nombres de [content-operations.md](content-operations.md).
+`check` es de solo lectura: valida layout, el esquema de `_indexes/catalog.json` e identidad de dominios, pero no repara. `init-layout` agrega solo elementos ausentes. Si crea un catálogo vacío, avisa que una wiki con documentos existentes necesita `python scripts/content.py reindex` antes de buscar. `create-domain` crea un paquete nuevo bajo `20_domains/<id>/` y falla si existe. Ambas escrituras requieren petición explícita y no sobrescriben. El dominio nuevo empieza con `routing.rules: []`; completa propósito, límites, vocabulario y fuentes antes de registrar conocimiento. Aplica las reglas de nombres de [content-operations.md](content-operations.md).
 
 ## Registros raíz heredados
 

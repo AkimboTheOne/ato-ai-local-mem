@@ -16,6 +16,10 @@ cp "$INSTALL/wiki/_indexes/catalog.json" "$TEMP_ROOT/catalog.json.saved"
 printf '%s\n' '{invalid' > "$INSTALL/wiki/_indexes/catalog.json"
 if "$INSTALL/scripts/wiki.sh" check >/dev/null 2>&1; then exit 1; fi
 mv "$TEMP_ROOT/catalog.json.saved" "$INSTALL/wiki/_indexes/catalog.json"
+cp "$INSTALL/wiki/_indexes/catalog.json" "$TEMP_ROOT/catalog.json.saved"
+printf '%s\n' '{"schema_version":1,"documents":{},"domains":{}}' > "$INSTALL/wiki/_indexes/catalog.json"
+if "$INSTALL/scripts/wiki.sh" check >/dev/null 2>&1; then exit 1; fi
+mv "$TEMP_ROOT/catalog.json.saved" "$INSTALL/wiki/_indexes/catalog.json"
 check_output=$(cd "$TEMP_ROOT" && "$INSTALL/scripts/wiki.sh" check)
 printf '%s\n' "$check_output" | grep -F 'wiki.state: valid' >/dev/null
 
@@ -27,6 +31,13 @@ if "$INSTALL/scripts/wiki.sh" check --source >/dev/null 2>&1; then exit 1; fi
 [ ! -e "$ROOT/wiki/20_domains/isolated" ]
 (cd "$INSTALL" && ./scripts/wiki.sh check)
 
+printf '%s\n' '---' 'id: sample' 'type: lesson' 'status: active' 'created: 2026-12-01' 'updated: 2026-12-01' 'summary: reindex-warning-sentinel' 'sources: []' '---' '# Sample' > "$INSTALL/wiki/10_areas/sample.md"
+rm "$INSTALL/wiki/_indexes/catalog.json"
+init_output=$(cd "$INSTALL" && ./scripts/wiki.sh init-layout 2>&1)
+printf '%s\n' "$init_output" | grep -F 'content.py reindex' >/dev/null
+(cd "$INSTALL" && python3 scripts/content.py reindex >/dev/null)
+search_output=$(cd "$INSTALL" && python3 scripts/search.py reindex-warning-sentinel)
+printf '%s\n' "$search_output" | grep -F '10_areas/sample.md' >/dev/null
 (cd "$INSTALL" && ./scripts/wiki.sh init-layout)
 [ ! -e "$INSTALL/wiki/99_runtime" ]
 

@@ -70,7 +70,9 @@ class InstallerTests(unittest.TestCase):
 
     def test_model_templates_match(self):
         for path in (self.source / 'templates/wiki-layout').iterdir():
-            model = self.source / ('wiki-model/AGENTS.md' if path.name == 'AGENTS.md' else 'wiki-model/_templates/' + path.name)
+            if path.name == 'AGENTS.md': model = self.source / 'wiki-model/AGENTS.md'
+            elif path.name == 'catalog.json': model = self.source / 'wiki-model/_indexes/catalog.json'
+            else: model = self.source / 'wiki-model/_templates/' / path.name
             self.assertEqual(path.read_bytes(), model.read_bytes(), str(path))
 
     def test_format_and_existing_destination_rejected(self):

@@ -59,7 +59,10 @@ init_layout() {
   for dir in 00_inbox/decisions-pending 10_areas 20_domains 30_resources 40_archive 50_daily 60_exports _indexes _maps _templates; do mkdir -p "$WIKI/$dir"; done
   copy_if_missing "$LAYOUT/AGENTS.md" "$WIKI/AGENTS.md"
   for name in domain.yml domain-AGENTS.md domain-INDEX.md area.md daily.md pending-decision.md export.md resource.md map.md archive.md; do copy_if_missing "$LAYOUT/$name" "$WIKI/_templates/$name"; done
-  copy_if_missing "$LAYOUT/catalog.json" "$WIKI/_indexes/catalog.json"
+  if [ ! -e "$WIKI/_indexes/catalog.json" ]; then
+    cp "$LAYOUT/catalog.json" "$WIKI/_indexes/catalog.json"
+    printf '%s\n' 'aviso: se creó un catálogo vacío; si la wiki ya contiene documentos, ejecuta content.py reindex antes de buscar' >&2
+  fi
   [ -e "$WIKI/_indexes/action-log.md" ] || printf '# Registro de acciones\n\n' > "$WIKI/_indexes/action-log.md"
   [ -e "$WIKI/_maps/INDEX.md" ] || printf '# Mapas de la wiki\n' > "$WIKI/_maps/INDEX.md"
 }
