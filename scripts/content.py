@@ -200,7 +200,9 @@ def catalog_for(wiki_root, legacy_index=None, overrides=None):
                 candidates.setdefault(relative, wiki_root / relative)
         for relative, path in sorted(candidates.items()):
             if is_redirect(path): fail('se rechazan enlaces simbólicos y junctions: ' + relative)
-            if path.name in ('AGENTS.md', 'INDEX.md', 'legacy-index.md', 'legacy-root-INDEX.md') or '_templates' in path.parts: continue
+            if (path.name in ('AGENTS.md', 'INDEX.md') or
+                    relative in ('40_archive/legacy-index.md', '40_archive/legacy-root-INDEX.md') or
+                    '_templates' in path.parts): continue
             try:
                 content = overrides[relative] if relative in overrides else path.read_text(encoding='utf-8')
             except (OSError, UnicodeError) as exc:
