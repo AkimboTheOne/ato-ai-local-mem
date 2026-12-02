@@ -130,6 +130,13 @@ def frontmatter(content):
         elif value.startswith("'"):
             if len(value) < 2 or not value.endswith("'") or "'" in value[1:-1].replace("''", ''):
                 fail('valor entre comillas no compatible')
+        elif value.startswith('['):
+            try:
+                parsed = json.loads(value)
+                if not isinstance(parsed, list) or any(not isinstance(item, (str, int, float, bool)) and item is not None for item in parsed):
+                    raise ValueError()
+            except ValueError:
+                fail('lista en línea no compatible')
         elif value not in ('[]', '{}'):
             if value[0] in '[]{}!&*|>@`%\"\'' or ': ' in value or ' #' in value or value.endswith(':'):
                 fail('valor YAML no compatible: ' + value)
@@ -166,6 +173,7 @@ def typed_frontmatter(content):
     for key, value in frontmatter(content).items():
         if value == '[]': result[key] = []
         elif value == '{}': result[key] = {}
+        elif value.startswith('['): result[key] = json.loads(value)
         elif value.startswith('\n  - '):
             result[key] = [scalar(line[4:]) for line in value.splitlines() if line.startswith('  - ')]
         else: result[key] = scalar(value)
@@ -741,6 +749,10 @@ def apply_link_plan(plan_path):
         path = WIKI / item['path']
         changes[path] = converted[item['path']].encode('utf-8')
         snapshots[path] = SNAPSHOTS[path]
+    catalog = read_path('_indexes/catalog.json')
+    regular(catalog)
+    changes[catalog] = catalog_bytes(WIKI, overrides=converted)
+    snapshots[catalog] = SNAPSHOTS[catalog]
     log = read_path('_indexes/action-log.md')
     log_bytes = regular(log)
     timestamp = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')

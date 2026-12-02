@@ -110,7 +110,7 @@
           "required_arguments": ["--plan"],
           "mode": "write",
           "lock": true,
-          "effect": "Aplica un plan validado y registra la operación."
+          "effect": "Aplica un plan validado, regenera el catálogo y registra la operación."
         }
       ],
       "preconditions": ["Las rutas son relativas a wiki/.", "Toda escritura requiere petición humana explícita."],
@@ -143,21 +143,21 @@
           "optional_arguments": ["--title"],
           "mode": "write",
           "lock": true,
-          "effect": "Crea un dominio y sus archivos estructurales."
+          "effect": "Crea un dominio y sus archivos estructurales; requiere reindex antes de buscar."
         },
         {
           "name": "migration-plan",
           "required_arguments": [],
           "mode": "write",
           "lock": true,
-          "effect": "Crea propuestas revisables en 00_inbox/decisions-pending/."
+          "effect": "Crea propuestas revisables con resumen en 00_inbox/decisions-pending/; requiere reindex antes de buscar."
         },
         {
           "name": "migration-apply",
           "required_arguments": ["--domain", "--record"],
           "mode": "write",
           "lock": true,
-          "effect": "Mueve un registro raíz al dominio elegido y lo anota en el registro de acciones."
+          "effect": "Mueve un registro raíz al dominio elegido, lo anota en el registro de acciones y requiere reindex antes de buscar."
         }
       ],
       "preconditions": ["Opera solo sobre wiki/ adyacente.", "Toda escritura requiere petición humana explícita."],

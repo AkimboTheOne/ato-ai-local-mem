@@ -29,7 +29,7 @@ Los registros viven directamente en `records/`, usan la plantilla del tipo y deb
 | Planear movimiento/retiro | `plan-move` / `plan-retire` | Solo lectura: informa origen, destino e inventario con SHA-256; no descubre ni valida referencias. `move` y `retire` no escriben. |
 | Convertir Wikilinks | `plan-links` / `apply-links` | Genera y revisa un plan antes de aplicar las conversiones admitidas (ver abajo). |
 
-Usa rutas relativas a `wiki/`. La CLI rechaza colisiones, rutas externas y symlinks; el parser de front matter admite solo claves, escalares y listas simples de las plantillas, no YAML general. `create` y `update` regeneran el catálogo en la misma publicación transaccional que el documento y el log. `create`, `update`, `reindex` y `apply-links` registran operación, fecha y ruta en `_indexes/action-log.md`.
+Usa rutas relativas a `wiki/`. La CLI rechaza colisiones, rutas externas y symlinks; el parser de front matter admite claves, escalares y listas simples en bloque o formato JSON, no YAML general. `create`, `update` y `apply-links` regeneran el catálogo en la misma publicación transaccional que los documentos y el log. `create`, `update`, `reindex` y `apply-links` registran operación, fecha y ruta en `_indexes/action-log.md`.
 
 ### Movimiento y retiro
 

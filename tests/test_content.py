@@ -418,7 +418,7 @@ class ContentOperations(unittest.TestCase):
         target.write_text('# Sección con ñ\n')
         source = self.root / 'wiki/30_resources/origen.md'
         source.write_text(
-            '---\nid: origen\ntype: resource\nstatus: active\ncreated: 2026-11-17\nupdated: 2026-11-17\n'
+            '---\nid: origen\ntype: resource\nstatus: active\ncreated: 2026-11-17\nupdated: 2026-11-17\nsummary: Fuente enlazada\n'
             'author: human\nsources:\n  - \"[[nota con espacio]]\"\nrelated: \"[[nota con espacio#Sección con ñ|Sección]]\"\n'
             'supersedes: [\"[[nota con espacio|Previa]]\"]\ncustom: \"[[nota con espacio]]\"\n---\n# Example\n[[nota con espacio]]\n[[nota con espacio|Etiqueta]]\n'
             '[[nota con espacio#Sección con ñ]]\n[[#Example]]\n`[[nota con espacio]]`\n'
@@ -472,6 +472,9 @@ class ContentOperations(unittest.TestCase):
         self.assertIn(' | curate-links | \"30_resources/origen.md\" | ', log.read_text(encoding='utf-8'))
         self.assertIn(' | curate-links | \"AGENTS.md\" | ', log.read_text(encoding='utf-8'))
         self.assertFalse((self.root / 'wiki/.local-mem.lock').exists())
+        catalog = json.loads((self.root / 'wiki/_indexes/catalog.json').read_text(encoding='utf-8'))
+        indexed = next(item for item in catalog['documents'] if item['path'] == '30_resources/origen.md')
+        self.assertEqual(indexed['metadata']['sources'], ['[nota con espacio](nota%20con%20espacio.md)'])
         self.assertEqual(json.loads(self.run_cli('plan-links').stdout)['changes'], [])
 
     def test_wikilink_plan_reports_ambiguity_and_stale_apply_does_not_write(self):
@@ -522,6 +525,8 @@ class ContentOperations(unittest.TestCase):
         plan_path.write_text(self.run_cli('plan-links').stdout, encoding='utf-8')
         log = self.root / 'wiki/_indexes/action-log.md'
         before_source, before_log = source.read_bytes(), log.read_bytes()
+        catalog = self.root / 'wiki/_indexes/catalog.json'
+        before_catalog = catalog.read_bytes()
 
         spec = importlib.util.spec_from_file_location('content_links_rollback', self.root / 'scripts/content.py')
         module = importlib.util.module_from_spec(spec)
@@ -535,6 +540,7 @@ class ContentOperations(unittest.TestCase):
             with self.assertRaises(module.OperationError): module.run_locked(args)
         self.assertEqual(source.read_bytes(), before_source)
         self.assertEqual(log.read_bytes(), before_log)
+        self.assertEqual(catalog.read_bytes(), before_catalog)
         self.assertFalse((self.root / 'wiki/.local-mem.lock').exists())
 
     def test_new_names_are_validated_without_rejecting_legacy_reads(self):

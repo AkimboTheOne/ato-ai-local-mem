@@ -10,6 +10,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$script:catalogDirty = $false
 $titleWasProvided = $PSBoundParameters.ContainsKey('Title')
 function Fail([string]$Message) { throw "error: $Message" }
 $skillRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
@@ -67,6 +68,7 @@ function New-Domain {
         [System.IO.File]::WriteAllText((Join-Path $temporaryPath 'AGENTS.md'), $agentContent)
         Copy-Item -LiteralPath (Join-Path $layout 'domain-INDEX.md') -Destination (Join-Path $temporaryPath 'INDEX.md')
         Move-Item -LiteralPath $temporaryPath -Destination $domainPath
+        $script:catalogDirty = $true
     }
     catch {
         if (Test-Path -LiteralPath $temporaryPath) { Remove-Item -LiteralPath $temporaryPath -Recurse -Force -ErrorAction SilentlyContinue }
@@ -129,13 +131,14 @@ function New-MigrationPlan {
             $staged = Join-Path $planDirectory "$($record.BaseName).md"
             $template = Get-Content -LiteralPath (Join-Path $layout 'pending-decision.md') -Raw
             $body = $template.Substring($template.IndexOf('# Decisión pendiente'))
-            $content = "---$([Environment]::NewLine)id: $(ConvertTo-YamlQuoted $record.BaseName)$([Environment]::NewLine)type: pending-decision$([Environment]::NewLine)status: pending$([Environment]::NewLine)source: $(ConvertTo-YamlQuoted "records/$($record.Name)")$([Environment]::NewLine)proposed_domain: null$([Environment]::NewLine)created: $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd'))$([Environment]::NewLine)updated: $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd'))$([Environment]::NewLine)author: operator$([Environment]::NewLine)sources: []$([Environment]::NewLine)---$([Environment]::NewLine)$([Environment]::NewLine)$body"
+            $content = "---$([Environment]::NewLine)id: $(ConvertTo-YamlQuoted $record.BaseName)$([Environment]::NewLine)type: pending-decision$([Environment]::NewLine)status: pending$([Environment]::NewLine)source: $(ConvertTo-YamlQuoted "records/$($record.Name)")$([Environment]::NewLine)proposed_domain: null$([Environment]::NewLine)created: $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd'))$([Environment]::NewLine)updated: $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd'))$([Environment]::NewLine)summary: 'Propuesta pendiente de revisión y clasificación.'$([Environment]::NewLine)author: operator$([Environment]::NewLine)sources: []$([Environment]::NewLine)---$([Environment]::NewLine)$([Environment]::NewLine)$body"
             [System.IO.File]::WriteAllText($staged, $content)
         }
         Get-ChildItem -LiteralPath $planDirectory -File | ForEach-Object {
             $destination = Join-Path $Wiki "00_inbox/decisions-pending/$($_.Name)"
             Move-Item -LiteralPath $_.FullName -Destination $destination
             $published += $destination
+            $script:catalogDirty = $true
         }
     }
     catch {
@@ -174,6 +177,7 @@ function Invoke-MigrationApply {
         }
         throw "no se pudo registrar la migración; el movimiento fue revertido: $Record"
     }
+    $script:catalogDirty = $true
 }
 $lockPath = Join-Path $Wiki '.local-mem.lock'
 $needsLock = $Command -ne 'check'
@@ -212,3 +216,4 @@ try {
 finally {
     if ($needsLock -and $finished) { Remove-Item -LiteralPath $lockPath -Force -ErrorAction Stop }
 }
+if ($script:catalogDirty) { Write-Warning 'La operación cambió dominios o documentos; ejecuta python scripts/content.py reindex antes de buscar.' }

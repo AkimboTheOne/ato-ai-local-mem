@@ -2,6 +2,8 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $temp = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
 $install = Join-Path $temp 'installed-skill'
+$pythonCommand = Get-Command python3 -ErrorAction SilentlyContinue
+if (-not $pythonCommand) { $pythonCommand = Get-Command python -ErrorAction Stop }
 
 function Assert-True([bool]$Condition, [string]$Message) { if (-not $Condition) { throw $Message } }
 function Assert-Fails([scriptblock]$Action, [string]$Message) {
@@ -42,7 +44,8 @@ try {
         Assert-True ($created.Contains($lineEnding)) "saltos de línea $suffix"
     }
 
-    & (Join-Path $install 'scripts/wiki.ps1') create-domain -Id isolated -Title 'Isolated Skill'
+    $domainOutput = (& (Join-Path $install 'scripts/wiki.ps1') create-domain -Id isolated -Title 'Isolated Skill' 3>&1 | Out-String)
+    Assert-True ($domainOutput.Contains('content.py reindex')) 'create-domain no avisó que debía reconstruirse el catálogo'
     Assert-True (Test-Path -LiteralPath (Join-Path $install 'wiki/20_domains/isolated/domain.yml')) 'el dominio no se creó en la raíz instalada'
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $root 'wiki/20_domains/isolated'))) 'se modificó la wiki del repositorio anfitrión'
     & (Join-Path $install 'scripts/wiki.ps1') check
@@ -52,11 +55,27 @@ try {
     Remove-Item -LiteralPath $catalogPath
     $initOutput = (& (Join-Path $install 'scripts/wiki.ps1') init-layout 3>&1 | Out-String)
     Assert-True ($initOutput.Contains('content.py reindex')) 'la inicialización no avisó que el catálogo debía reconstruirse'
-    & python3 (Join-Path $install 'scripts/content.py') reindex | Out-Null
-    $searchOutput = (& python3 (Join-Path $install 'scripts/search.py') sample | Out-String)
+    & $pythonCommand.Source (Join-Path $install 'scripts/content.py') reindex | Out-Null
+    $searchOutput = (& $pythonCommand.Source (Join-Path $install 'scripts/search.py') sample | Out-String)
     Assert-True ($searchOutput.Contains('10_areas/sample.md')) "reindex no publicó el documento en el catálogo: $searchOutput"
     & (Join-Path $install 'scripts/wiki.ps1') init-layout
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $install 'wiki/99_runtime'))) 'el layout creó una reserva RAG'
+
+    $recordsPath = Join-Path $install 'wiki/records'
+    New-Item -ItemType Directory -Path $recordsPath -Force | Out-Null
+    [System.IO.File]::WriteAllText((Join-Path $recordsPath 'legacy.md'), "---`nid: legacy`ntype: resource`nstatus: active`ncreated: 2026-12-01`nupdated: 2026-12-01`nsummary: legacy-record-search-sentinel`nauthor: human`nsources: []`n---`n# Legacy`n")
+    $migrationOutput = (& (Join-Path $install 'scripts/wiki.ps1') migration-plan 3>&1 | Out-String)
+    Assert-True ($migrationOutput.Contains('content.py reindex')) 'migration-plan no avisó que debía reconstruirse el catálogo'
+    $proposal = Get-Content -LiteralPath (Join-Path $install 'wiki/00_inbox/decisions-pending/legacy.md') -Raw
+    Assert-True ($proposal.Contains('summary:')) 'migration-plan creó una propuesta sin resumen'
+    & $pythonCommand.Source (Join-Path $install 'scripts/content.py') reindex | Out-Null
+    $proposalSearch = (& $pythonCommand.Source (Join-Path $install 'scripts/search.py') 'propuesta pendiente de revisión' | Out-String)
+    Assert-True ($proposalSearch.Contains('00_inbox/decisions-pending/legacy.md')) 'la propuesta no quedó indexada'
+    $applyOutput = (& (Join-Path $install 'scripts/wiki.ps1') migration-apply -Domain isolated -Record legacy.md 3>&1 | Out-String)
+    Assert-True ($applyOutput.Contains('content.py reindex')) 'migration-apply no avisó que debía reconstruirse el catálogo'
+    & $pythonCommand.Source (Join-Path $install 'scripts/content.py') reindex | Out-Null
+    $movedSearch = (& $pythonCommand.Source (Join-Path $install 'scripts/search.py') legacy-record-search-sentinel | Out-String)
+    Assert-True ($movedSearch.Contains('20_domains/isolated/records/legacy.md')) 'el registro movido no quedó indexado'
 
     foreach ($lineBreak in @("`r", "`n")) {
         $domainId = if ($lineBreak -eq "`r") { 'invalid-cr' } else { 'invalid-lf' }

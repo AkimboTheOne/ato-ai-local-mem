@@ -18,6 +18,7 @@ DOMAIN_ID=''
 DOMAIN_TITLE=''
 RECORD=''
 TITLE_SET=false
+CATALOG_DIRTY=false
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --id|--domain) require_value "$@"; DOMAIN_ID=$2; shift 2 ;;
@@ -84,6 +85,7 @@ create_domain() {
     rm -rf "$TMP_DOMAIN"
     fail "no se pudo crear el dominio: $DOMAIN_ID"
   fi
+  CATALOG_DIRTY=true
 }
 check_wiki() {
   assert_local_tree
@@ -131,7 +133,7 @@ migration_plan() {
     fi
     body=$(sed -n '/^# Decisión pendiente$/,$p' "$LAYOUT/pending-decision.md")
     staged=$PLAN_DIR/$name.md
-    { printf '%s\n' '---' "id: \"$(yaml_escape "$name")\"" 'type: pending-decision' 'status: pending' "source: \"$(yaml_escape "records/$(basename "$record")")\"" 'proposed_domain: null' "created: $(date -u +%Y-%m-%d)" "updated: $(date -u +%Y-%m-%d)" 'author: operator' 'sources: []' '---' ''; printf '%s\n' "$body"; } > "$staged" || { rm -rf "$PLAN_DIR"; fail "no se pudo crear la propuesta: $pending"; }
+    { printf '%s\n' '---' "id: \"$(yaml_escape "$name")\"" 'type: pending-decision' 'status: pending' "source: \"$(yaml_escape "records/$(basename "$record")")\"" 'proposed_domain: null' "created: $(date -u +%Y-%m-%d)" "updated: $(date -u +%Y-%m-%d)" 'summary: "Propuesta pendiente de revisión y clasificación."' 'author: operator' 'sources: []' '---' ''; printf '%s\n' "$body"; } > "$staged" || { rm -rf "$PLAN_DIR"; fail "no se pudo crear la propuesta: $pending"; }
     printf '%s\n' "$name.md" >> "$PLAN_LIST"
   done
   MOVED_LIST=$PLAN_DIR/.moved
@@ -143,6 +145,7 @@ migration_plan() {
       fail 'no se pudieron publicar las propuestas de migración'
     fi
     printf '%s\n' "$proposal" >> "$MOVED_LIST"
+    CATALOG_DIRTY=true
   done < "$PLAN_LIST"
   rmdir "$PLAN_DIR" 2>/dev/null || rm -rf "$PLAN_DIR"
 }
@@ -169,6 +172,7 @@ migration_apply() {
     mv "$DEST" "$SOURCE" || fail "no se pudo registrar la migración y la reversión también falló: $RECORD"
     fail "no se pudo registrar la migración; el movimiento fue revertido: $RECORD"
   fi
+  CATALOG_DIRTY=true
 }
 # El archivo se crea exclusivamente; queda como evidencia si el proceso falla.
 LOCK=$WIKI/.local-mem.lock
@@ -198,3 +202,6 @@ esac
 case "$COMMAND" in
   init-layout|create-domain|migration-plan|migration-apply) rm "$LOCK" || fail 'no se pudo liberar .local-mem.lock' ;;
 esac
+if [ "$CATALOG_DIRTY" = true ]; then
+  printf '%s\n' 'aviso: la operación cambió dominios o documentos; ejecuta python3 scripts/content.py reindex antes de buscar' >&2
+fi
