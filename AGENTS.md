@@ -46,6 +46,12 @@ comprueba que las referencias de la skill instalada tengan destino. Conserva
 en el clon fuente el instalador, el actualizador y las herramientas de
 desarrollo y release, salvo que se acuerde otro alcance.
 
+[`references/capabilities.json`](references/capabilities.json) resume las
+interfaces CLI portables para el enrutamiento técnico de la skill. Al cambiar
+comandos, argumentos, efectos o contratos, mantenlo alineado con las interfaces
+reales y sus referencias detalladas. Inclúyelo en `PORTABLE_FILES` y conserva
+su cobertura en las comprobaciones del paquete instalado.
+
 `wiki-model-files.txt` enumera los archivos del modelo que se usan para crear
 o completar la wiki. Cuando cambie el modelo, actualiza ese inventario y mantén
 la correspondencia pertinente con `templates/wiki-layout/`. Las pruebas que

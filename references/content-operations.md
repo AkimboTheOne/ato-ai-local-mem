@@ -11,7 +11,7 @@
 | Área, diario, exportación, recurso o mapa | `10_areas/`, `50_daily/`, `60_exports/`, `30_resources/`, `20_domains/<id>/resources/` o `_maps/` | Plantilla homónima en `wiki/_templates/` |
 | Archivo | `40_archive/` | `wiki/_templates/archive.md` |
 
-Los documentos nuevos incluyen `id`, `type`, `status`, `created`, `updated`, `author` y `sources`; los índices e instrucciones llevan metadatos de tipo y formato. Los documentos heredados siguen siendo legibles y no se migran automáticamente. `init-layout` agrega plantillas ausentes sin reemplazar archivos.
+Los documentos nuevos incluyen `id`, `type`, `status`, `created`, `updated`, `summary`, `author` y `sources`; `summary` debe ser texto no vacío de hasta 500 caracteres. Los índices e instrucciones llevan metadatos de tipo y formato. Los documentos heredados siguen siendo legibles y no se migran automáticamente. `init-layout` agrega plantillas ausentes sin reemplazar archivos.
 
 Nombra el contenido nuevo con minúsculas ASCII, dígitos y guiones simples. Dominios y carpetas: `^[a-z0-9]+(?:-[a-z0-9]+)*$` (ID de hasta 63 caracteres); Markdown: la misma forma con `.md`; registros: `YYYY-MM-DD--slug.md`; diarios: `YYYY-MM-DD.md`. Comprueba fechas reales y rechaza nombres reservados de Windows (`con`, `prn`, `aux`, `nul`, `com1`–`com9`, `lpt1`–`lpt9`) como nombres completos sin extensión. No renombres contenido heredado ni elementos estructurales. Una recomendación de renombrado no autoriza el cambio.
 
@@ -25,10 +25,11 @@ Los registros viven directamente en `records/`, usan la plantilla del tipo y deb
 | Leer | `content.py read --path <ruta>` | Acepta una ruta relativa interna a `wiki/`; falla si falta, sale del ámbito, no es regular o es un symlink. |
 | Crear | `content.py create --path <ruta> --input <archivo>` | Destino ausente, contenido completo y sin marcadores. Al crear un registro activo, añade al índice un enlace con el ID como etiqueta y conserva el título en el documento. |
 | Actualizar | `content.py update --path <ruta> --input <archivo>` | Envía el contenido completo; conserva identidad, procedencia y enlaces. En registros protege `id`, `status`, `created`, `author`, `sources`, `related`, `supersedes` y `superseded_by`; en propuestas heredadas protege `id`, `created`, `source` y `proposed_domain`. Los cambios de estado requieren el ciclo manual y actualizar índice y sucesión. |
+| Reconstruir catálogo | `content.py reindex` | Regenera `_indexes/catalog.json` desde los documentos y dominios existentes y registra la operación. Úsalo después de editar Markdown manualmente o de cambiar estructura/rutas mediante otras operaciones. |
 | Planear movimiento/retiro | `plan-move` / `plan-retire` | Solo lectura: informa origen, destino e inventario con SHA-256; no descubre ni valida referencias. `move` y `retire` no escriben. |
 | Convertir Wikilinks | `plan-links` / `apply-links` | Genera y revisa un plan antes de aplicar las conversiones admitidas (ver abajo). |
 
-Usa rutas relativas a `wiki/`. La CLI rechaza colisiones, rutas externas y symlinks; el parser de front matter admite solo claves, escalares y listas simples de las plantillas, no YAML general. `create`, `update` y `apply-links` que publique cambios registran operación, fecha y ruta en `_indexes/action-log.md`.
+Usa rutas relativas a `wiki/`. La CLI rechaza colisiones, rutas externas y symlinks; el parser de front matter admite claves, escalares y listas simples en bloque o formato JSON, no YAML general. `create`, `update` y `apply-links` regeneran el catálogo en la misma publicación transaccional que los documentos y el log. `create`, `update`, `reindex` y `apply-links` registran operación, fecha y ruta en `_indexes/action-log.md`.
 
 ### Movimiento y retiro
 

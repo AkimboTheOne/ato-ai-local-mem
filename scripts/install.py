@@ -3,6 +3,7 @@
 import argparse
 import difflib
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -17,12 +18,12 @@ PORTABLE_FILES = (
     'SKILL.md', 'VERSION', 'WIKI_FORMAT', 'agents/openai.yaml',
     'references/content-operations.md', 'references/instance-contract.md',
     'references/legacy-wiki-migration.md', 'references/search.md',
-    'references/wiki-operations.md',
+    'references/wiki-operations.md', 'references/capabilities.json',
     'scripts/content.py', 'scripts/search.py', 'scripts/wiki.sh', 'scripts/wiki.ps1',
     'templates/records/convention.md', 'templates/records/decision.md',
     'templates/records/lesson.md', 'templates/records/project-context.md',
     'templates/wiki-layout/AGENTS.md', 'templates/wiki-layout/archive.md',
-    'templates/wiki-layout/area.md', 'templates/wiki-layout/daily.md',
+    'templates/wiki-layout/area.md', 'templates/wiki-layout/catalog.json', 'templates/wiki-layout/daily.md',
     'templates/wiki-layout/domain-AGENTS.md', 'templates/wiki-layout/domain-INDEX.md',
     'templates/wiki-layout/domain.yml', 'templates/wiki-layout/export.md',
     'templates/wiki-layout/map.md', 'templates/wiki-layout/pending-decision.md',
@@ -135,6 +136,14 @@ def model_files():
     return result
 
 
+def build_catalog(wiki, legacy_index):
+    module_path = SOURCE / 'scripts/content.py'
+    spec = importlib.util.spec_from_file_location('local_mem_content_for_migration', module_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.catalog_bytes(wiki, legacy_index)
+
+
 def main(mode):
     parser = argparse.ArgumentParser(description=('Instala una copia nueva de local-mem.' if mode == 'install' else 'Actualiza una instalación existente de local-mem.'))
     parser.add_argument('project', type=Path, help='directorio del proyecto anfitrión')
@@ -157,6 +166,9 @@ def main(mode):
     version = (SOURCE / 'VERSION').read_text(encoding='utf-8').strip()
     fmt = (SOURCE / 'WIKI_FORMAT').read_text(encoding='utf-8').strip()
     old = {}
+    migration = False
+    migration_catalog = None
+    migration_warnings = []
     if target.exists():
         if (target / '.git').exists():
             raise ValueError('el destino es un repositorio Git; no se puede actualizar como copia instalada')
@@ -170,13 +182,32 @@ def main(mode):
             path = Path(name)
             if path.is_absolute() or '..' in path.parts or not path.parts or path.parts[0] not in COMPONENTS:
                 raise ValueError(f'ruta inválida en manifiesto: {name}')
-        if not (target / 'WIKI_FORMAT').is_file() or (target / 'WIKI_FORMAT').read_text(encoding='utf-8').strip() != fmt:
-            raise ValueError('WIKI_FORMAT diferente; se requiere migración explícita')
+        if not (target / 'WIKI_FORMAT').is_file():
+            raise ValueError('WIKI_FORMAT ausente; se requiere migración explícita')
+        old_fmt = (target / 'WIKI_FORMAT').read_text(encoding='utf-8').strip()
+        if old_fmt != fmt:
+            if (old_fmt, fmt) != ('3', '4'):
+                raise ValueError('WIKI_FORMAT diferente; solo se admite la migración explícita 3 -> 4')
+            migration = True
         existing = files(target)
         if not (target / 'wiki').is_dir():
             raise ValueError('wiki instalada ausente')
         if (target / 'wiki/.local-mem.lock').exists():
             raise ValueError('la wiki está bloqueada; resuelve el lock antes de actualizar')
+        if migration:
+            wiki = target / 'wiki'
+            old_index = wiki / '_indexes/INDEX.md'
+            archive_index = wiki / '40_archive/legacy-index.md'
+            new_catalog = wiki / '_indexes/catalog.json'
+            if not old_index.is_file() or old_index.is_symlink():
+                raise ValueError('falta _indexes/INDEX.md local para la migración 3 -> 4')
+            if archive_index.exists() or archive_index.is_symlink():
+                raise ValueError('conflicto: ya existe 40_archive/legacy-index.md')
+            if new_catalog.exists() or new_catalog.is_symlink():
+                raise ValueError('conflicto: ya existe _indexes/catalog.json en una wiki formato 3')
+            migration_catalog = build_catalog(wiki, old_index)
+            parsed_catalog = json.loads(migration_catalog.decode('utf-8'))
+            migration_warnings = parsed_catalog['warnings']
         for name, expected in old['files'].items():
             if name not in existing or not matches_manifest(existing[name], expected, old['format']):
                 raise ValueError(f'archivo administrado modificado o ausente: {name}')
@@ -206,6 +237,13 @@ def main(mode):
                            ('Wiki: añadir', additions), ('Wiki: revisar diferencias', review)]:
         for entry in entries:
             print(f'{label}: {entry}')
+    if migration:
+        print('Wiki: migración explícita WIKI_FORMAT 3 -> 4')
+        print('Wiki: archivar _indexes/INDEX.md en 40_archive/legacy-index.md')
+        print('Wiki: convertir {} enlaces de dominio reconocibles'.format(len(json.loads(migration_catalog)['navigation'])))
+        print('Wiki: generar _indexes/catalog.json con {} documentos'.format(len(json.loads(migration_catalog)['documents'])))
+        for warning in migration_warnings:
+            print('Wiki: revisar metadata parcial en {} ({})'.format(warning['path'], warning['reason']))
     for name in review:
         try:
             actual = existing['wiki/' + name].read_text(encoding='utf-8').splitlines(keepends=True)
@@ -260,6 +298,16 @@ def main(mode):
             dest = stage / 'wiki' / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(model[name], dest)
+        if migration:
+            stage_wiki = stage / 'wiki'
+            staged_index = stage_wiki / '_indexes/INDEX.md'
+            staged_archive = stage_wiki / '40_archive/legacy-index.md'
+            if staged_archive.exists() or staged_archive.is_symlink():
+                raise ValueError('conflicto durante preparación: ya existe 40_archive/legacy-index.md')
+            staged_archive.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(staged_index, staged_archive)
+            staged_index.unlink()
+            (stage_wiki / '_indexes/catalog.json').write_bytes(migration_catalog)
         manifest = {'format': 2, 'version': version, 'files': {k: portable_digest(v) for k, v in src.items()}}
         (stage / MANIFEST).write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
         current = files(target) if target.exists() else {}

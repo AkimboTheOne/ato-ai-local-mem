@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "catalog_id": "local-mem.runtime-capabilities",
+  "scope": "portable runtime CLIs",
+  "path_base": "skill_root",
+  "interfaces": [
+    {
+      "id": "search",
+      "entrypoint": "scripts/search.py",
+      "invocation": "python3 scripts/search.py <query> [--mode text|regex|language] [--scope catalog|content|indexes|headers] [--domain <id>] [--limit 1..100]",
+      "arguments": {
+        "required": [
+          {"name": "query", "type": "string", "position": 1}
+        ],
+        "optional": [
+          {"name": "--mode", "type": "string", "choices": ["text", "regex", "language"], "default": "text"},
+          {"name": "--scope", "type": "string", "choices": ["catalog", "content", "indexes", "headers"], "default": "catalog"},
+          {"name": "--domain", "type": "domain-id"},
+          {"name": "--limit", "type": "integer", "minimum": 1, "maximum": 100, "default": 20}
+        ]
+      },
+      "effects": {
+        "reads": "wiki/ adyacente",
+        "writes": false,
+        "lock": false
+      },
+      "result": "JSON. catalog devuelve candidatos con título, resumen, metadata y campos coincidentes; los otros alcances devuelven rutas y fragmentos de líneas.",
+      "error_exit_code": 2,
+      "preconditions": ["La skill instalada tiene wiki/ con formato compatible y catálogo válido."],
+      "reference": "references/search.md"
+    },
+    {
+      "id": "content",
+      "entrypoint": "scripts/content.py",
+      "invocation": "python3 scripts/content.py <operation> [--path <ruta>] [--type <tipo>] [--input <archivo>] [--destination <ruta>] [--plan <archivo>]",
+      "operations": [
+        {
+          "name": "template",
+          "required_arguments": ["--type"],
+          "mode": "read-only",
+          "lock": false,
+          "effect": "Imprime una plantilla."
+        },
+        {
+          "name": "read",
+          "required_arguments": ["--path"],
+          "mode": "read-only",
+          "lock": false,
+          "effect": "Imprime un documento Markdown."
+        },
+        {
+          "name": "create",
+          "required_arguments": ["--path", "--input"],
+          "mode": "write",
+          "lock": true,
+          "effect": "Publica el documento, el catálogo y el registro de acciones."
+        },
+        {
+          "name": "update",
+          "required_arguments": ["--path", "--input"],
+          "mode": "write",
+          "lock": true,
+          "effect": "Publica el documento, el catálogo y el registro de acciones."
+        },
+        {
+          "name": "reindex",
+          "required_arguments": [],
+          "mode": "write",
+          "lock": true,
+          "effect": "Reconstruye el catálogo y registra la operación."
+        },
+        {
+          "name": "plan-move",
+          "required_arguments": ["--path", "--destination"],
+          "mode": "read-only",
+          "lock": false,
+          "effect": "Emite un inventario con hashes para revisión humana."
+        },
+        {
+          "name": "plan-retire",
+          "required_arguments": ["--path"],
+          "mode": "read-only",
+          "lock": false,
+          "effect": "Emite un inventario con hashes para revisión humana."
+        },
+        {
+          "name": "move",
+          "required_arguments": ["--path", "--destination"],
+          "mode": "manual-only",
+          "lock": false,
+          "effect": "No publica; indica que el movimiento requiere aplicación manual revisada."
+        },
+        {
+          "name": "retire",
+          "required_arguments": ["--path"],
+          "mode": "manual-only",
+          "lock": false,
+          "effect": "No publica; indica que el retiro requiere aplicación manual revisada."
+        },
+        {
+          "name": "plan-links",
+          "required_arguments": [],
+          "optional_arguments": ["--path"],
+          "mode": "read-only",
+          "lock": false,
+          "effect": "Emite un plan y diff para revisión humana."
+        },
+        {
+          "name": "apply-links",
+          "required_arguments": ["--plan"],
+          "mode": "write",
+          "lock": true,
+          "effect": "Aplica un plan validado, regenera el catálogo y registra la operación."
+        }
+      ],
+      "preconditions": ["Las rutas son relativas a wiki/.", "Toda escritura requiere petición humana explícita."],
+      "reference": "references/content-operations.md"
+    },
+    {
+      "id": "wiki-layout",
+      "entrypoints": {
+        "posix": "./scripts/wiki.sh <command> [--id <id>] [--title <title>] [--domain <id>] [--record <archivo>]",
+        "powershell": "pwsh -NoProfile -File scripts/wiki.ps1 -Command <command> [-Id <id>] [-Title <title>] [-Domain <id>] [-Record <archivo>]"
+      },
+      "commands": [
+        {
+          "name": "check",
+          "required_arguments": [],
+          "mode": "read-only",
+          "lock": false,
+          "effect": "Valida formato, layout, catálogo e identidad de dominios."
+        },
+        {
+          "name": "init-layout",
+          "required_arguments": [],
+          "mode": "write",
+          "lock": true,
+          "effect": "Agrega elementos estructurales ausentes sin reemplazar archivos."
+        },
+        {
+          "name": "create-domain",
+          "required_arguments": ["--id"],
+          "optional_arguments": ["--title"],
+          "mode": "write",
+          "lock": true,
+          "effect": "Crea un dominio y sus archivos estructurales; requiere reindex antes de buscar."
+        },
+        {
+          "name": "migration-plan",
+          "required_arguments": [],
+          "mode": "write",
+          "lock": true,
+          "effect": "Crea propuestas revisables con resumen en 00_inbox/decisions-pending/; requiere reindex antes de buscar."
+        },
+        {
+          "name": "migration-apply",
+          "required_arguments": ["--domain", "--record"],
+          "mode": "write",
+          "lock": true,
+          "effect": "Mueve un registro raíz al dominio elegido, lo anota en el registro de acciones y requiere reindex antes de buscar."
+        }
+      ],
+      "preconditions": ["Opera solo sobre wiki/ adyacente.", "Toda escritura requiere petición humana explícita."],
+      "reference": "references/wiki-operations.md"
+    }
+  ],
+  "not_included": ["scripts/install.py y scripts/update.py pertenecen al clon fuente; no se instalan como interfaces runtime de la skill."]
+}

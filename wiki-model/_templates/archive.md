@@ -4,6 +4,7 @@ type: archive
 status: active
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
+summary: "SUMMARY"
 author: AUTHOR
 sources: []
 ---

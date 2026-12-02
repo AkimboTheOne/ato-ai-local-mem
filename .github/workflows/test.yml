@@ -12,8 +12,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.11'
       - run: python -m unittest discover -s tests -p test_install.py
@@ -22,16 +22,16 @@ jobs:
     name: Skill contract
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.11'
       - name: Install validation dependencies
         run: |
           python -m venv .venv
-          .venv/bin/python -m pip install -r requirements-dev.txt
+          python -m pip install -r requirements-dev.txt
       - name: Validate skill metadata
-        run: .venv/bin/python scripts/validate-skill.py
+        run: python scripts/validate-skill.py
       - name: Check single installation contract
         run: python -m unittest discover -s tests -p 'test_*.py'
 
@@ -43,7 +43,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - name: Run wiki tests
         shell: bash
         run: ./tests/test-wiki.sh
@@ -52,7 +52,10 @@ jobs:
         run: ./scripts/wiki.sh check
       - name: Verify shell syntax
         shell: bash
-        run: sh -n scripts/wiki.sh scripts/release-check.sh tests/test-wiki.sh
+        run: |
+          bash -n scripts/wiki.sh
+          bash -n scripts/release-check.sh
+          bash -n tests/test-wiki.sh
 
   powershell:
     name: PowerShell (${{ matrix.os }})
@@ -62,7 +65,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - name: Run wiki tests
         shell: pwsh
         run: ./tests/test-wiki.ps1

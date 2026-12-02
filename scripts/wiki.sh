@@ -18,6 +18,7 @@ DOMAIN_ID=''
 DOMAIN_TITLE=''
 RECORD=''
 TITLE_SET=false
+CATALOG_DIRTY=false
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --id|--domain) require_value "$@"; DOMAIN_ID=$2; shift 2 ;;
@@ -59,7 +60,10 @@ init_layout() {
   for dir in 00_inbox/decisions-pending 10_areas 20_domains 30_resources 40_archive 50_daily 60_exports _indexes _maps _templates; do mkdir -p "$WIKI/$dir"; done
   copy_if_missing "$LAYOUT/AGENTS.md" "$WIKI/AGENTS.md"
   for name in domain.yml domain-AGENTS.md domain-INDEX.md area.md daily.md pending-decision.md export.md resource.md map.md archive.md; do copy_if_missing "$LAYOUT/$name" "$WIKI/_templates/$name"; done
-  [ -e "$WIKI/_indexes/INDEX.md" ] || printf '# Índices de la wiki\n' > "$WIKI/_indexes/INDEX.md"
+  if [ ! -e "$WIKI/_indexes/catalog.json" ]; then
+    cp "$LAYOUT/catalog.json" "$WIKI/_indexes/catalog.json"
+    printf '%s\n' 'aviso: se creó un catálogo vacío; si la wiki ya contiene documentos, ejecuta content.py reindex antes de buscar' >&2
+  fi
   [ -e "$WIKI/_indexes/action-log.md" ] || printf '# Registro de acciones\n\n' > "$WIKI/_indexes/action-log.md"
   [ -e "$WIKI/_maps/INDEX.md" ] || printf '# Mapas de la wiki\n' > "$WIKI/_maps/INDEX.md"
 }
@@ -81,16 +85,18 @@ create_domain() {
     rm -rf "$TMP_DOMAIN"
     fail "no se pudo crear el dominio: $DOMAIN_ID"
   fi
+  CATALOG_DIRTY=true
 }
 check_wiki() {
   assert_local_tree
   local_file "$SKILL_ROOT/WIKI_FORMAT" || fail 'falta WIKI_FORMAT local en la raíz de la skill'
   wiki_format_value=$(tr -d '[:space:]' < "$SKILL_ROOT/WIKI_FORMAT")
-  [ "$wiki_format_value" = 3 ] || fail "formato de wiki incompatible: $wiki_format_value (compatible: 3)"
+  [ "$wiki_format_value" = 4 ] || fail "formato de wiki incompatible: $wiki_format_value (compatible: 4)"
   local_file "$WIKI/AGENTS.md" || fail 'falta archivo local wiki/AGENTS.md'
-  [ ! -e "$WIKI/INDEX.md" ] || fail 'INDEX.md raíz heredado; archívalo antes de validar formato 3'
+  [ ! -e "$WIKI/INDEX.md" ] || fail 'INDEX.md raíz heredado; archívalo antes de validar formato 4'
   for dir in 00_inbox 10_areas 20_domains 30_resources 40_archive 50_daily 60_exports _indexes _maps _templates; do local_dir "$WIKI/$dir" || fail "falta directorio local: $dir"; done
-  for file in _indexes/INDEX.md _indexes/action-log.md _maps/INDEX.md; do local_file "$WIKI/$file" || fail "falta archivo canónico local: $file"; done
+  for file in _indexes/catalog.json _indexes/action-log.md _maps/INDEX.md; do local_file "$WIKI/$file" || fail "falta archivo canónico local: $file"; done
+  python3 -c 'import json,sys; value=json.load(open(sys.argv[1], encoding="utf-8")); assert isinstance(value, dict) and value.get("schema_version") == 1 and isinstance(value.get("documents"), list) and isinstance(value.get("domains"), list)' "$WIKI/_indexes/catalog.json" || fail 'catálogo JSON ausente, inválido o incompatible'
   for file in domain.yml domain-AGENTS.md domain-INDEX.md area.md daily.md pending-decision.md export.md resource.md map.md archive.md; do local_file "$WIKI/_templates/$file" || fail "falta plantilla canónica local: $file"; done
   ids=''
   for domain in "$WIKI"/20_domains/* "$WIKI"/20_domains/.[!.]* "$WIKI"/20_domains/..?*; do
@@ -127,7 +133,7 @@ migration_plan() {
     fi
     body=$(sed -n '/^# Decisión pendiente$/,$p' "$LAYOUT/pending-decision.md")
     staged=$PLAN_DIR/$name.md
-    { printf '%s\n' '---' "id: \"$(yaml_escape "$name")\"" 'type: pending-decision' 'status: pending' "source: \"$(yaml_escape "records/$(basename "$record")")\"" 'proposed_domain: null' "created: $(date -u +%Y-%m-%d)" "updated: $(date -u +%Y-%m-%d)" 'author: operator' 'sources: []' '---' ''; printf '%s\n' "$body"; } > "$staged" || { rm -rf "$PLAN_DIR"; fail "no se pudo crear la propuesta: $pending"; }
+    { printf '%s\n' '---' "id: \"$(yaml_escape "$name")\"" 'type: pending-decision' 'status: pending' "source: \"$(yaml_escape "records/$(basename "$record")")\"" 'proposed_domain: null' "created: $(date -u +%Y-%m-%d)" "updated: $(date -u +%Y-%m-%d)" 'summary: "Propuesta pendiente de revisión y clasificación."' 'author: operator' 'sources: []' '---' ''; printf '%s\n' "$body"; } > "$staged" || { rm -rf "$PLAN_DIR"; fail "no se pudo crear la propuesta: $pending"; }
     printf '%s\n' "$name.md" >> "$PLAN_LIST"
   done
   MOVED_LIST=$PLAN_DIR/.moved
@@ -139,6 +145,7 @@ migration_plan() {
       fail 'no se pudieron publicar las propuestas de migración'
     fi
     printf '%s\n' "$proposal" >> "$MOVED_LIST"
+    CATALOG_DIRTY=true
   done < "$PLAN_LIST"
   rmdir "$PLAN_DIR" 2>/dev/null || rm -rf "$PLAN_DIR"
 }
@@ -165,6 +172,7 @@ migration_apply() {
     mv "$DEST" "$SOURCE" || fail "no se pudo registrar la migración y la reversión también falló: $RECORD"
     fail "no se pudo registrar la migración; el movimiento fue revertido: $RECORD"
   fi
+  CATALOG_DIRTY=true
 }
 # El archivo se crea exclusivamente; queda como evidencia si el proceso falla.
 LOCK=$WIKI/.local-mem.lock
@@ -194,3 +202,6 @@ esac
 case "$COMMAND" in
   init-layout|create-domain|migration-plan|migration-apply) rm "$LOCK" || fail 'no se pudo liberar .local-mem.lock' ;;
 esac
+if [ "$CATALOG_DIRTY" = true ]; then
+  printf '%s\n' 'aviso: la operación cambió dominios o documentos; ejecuta python3 scripts/content.py reindex antes de buscar' >&2
+fi

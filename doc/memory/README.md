@@ -19,11 +19,12 @@ rastreados por Git; la wiki instalada está destinada a versionarse.
 
 ## Layout
 
-`WIKI_FORMAT` declara el formato `3`. El baseline incluye `AGENTS.md`, las
+`WIKI_FORMAT` declara el formato `4`. El baseline incluye `AGENTS.md`, las
 carpetas operativas numeradas, `_indexes/`, `_maps/` y `_templates/`. Los
 dominios y sus registros se crean únicamente cuando una instancia los
 necesita; no se precargan con contexto de `ato-ai-local-mem`.
 
-El contrato y las operaciones están descritos en
+El catálogo técnico `_indexes/catalog.json` se deriva de los documentos y se
+reconstruye con las operaciones de contenido. El contrato y las operaciones están descritos en
 [`instance-contract.md`](../../references/instance-contract.md) y
 [`wiki-operations.md`](../../references/wiki-operations.md).
