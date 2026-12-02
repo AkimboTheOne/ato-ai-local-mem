@@ -86,7 +86,8 @@ class InstallerTests(unittest.TestCase):
         manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
         format_path = self.dest / 'WIKI_FORMAT'
         format_path.write_text('3\n', encoding='utf-8')
-        manifest['files']['WIKI_FORMAT'] = hashlib.sha256(format_path.read_bytes()).hexdigest()
+        portable_format = format_path.read_bytes().replace(b'\r\n', b'\n')
+        manifest['files']['WIKI_FORMAT'] = hashlib.sha256(portable_format).hexdigest()
         manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
         catalog = self.dest / 'wiki/_indexes/catalog.json'
         catalog.unlink()
