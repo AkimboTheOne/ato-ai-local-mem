@@ -18,7 +18,7 @@ PORTABLE_FILES = (
     'SKILL.md', 'VERSION', 'WIKI_FORMAT', 'agents/openai.yaml',
     'references/content-operations.md', 'references/instance-contract.md',
     'references/legacy-wiki-migration.md', 'references/search.md',
-    'references/wiki-operations.md',
+    'references/wiki-operations.md', 'references/capabilities.json',
     'scripts/content.py', 'scripts/search.py', 'scripts/wiki.sh', 'scripts/wiki.ps1',
     'templates/records/convention.md', 'templates/records/decision.md',
     'templates/records/lesson.md', 'templates/records/project-context.md',

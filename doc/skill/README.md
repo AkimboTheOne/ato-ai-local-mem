@@ -15,7 +15,8 @@ y los diseños retirados de instalación e integración, en
 ## Componentes
 
 - `SKILL.md`: activación, límites, autoridad y precedencia.
-- `references/`: contratos y guías portables que forman parte de la skill.
+- `references/`: contratos y guías portables que forman parte de la skill;
+  `capabilities.json` resume las interfaces CLI para enrutamiento técnico.
 - `scripts/`: diagnóstico y operaciones locales de wiki; instalación y release
   se ejecutan desde el clon fuente.
 - `templates/`: plantillas de registros y estructura de dominios.

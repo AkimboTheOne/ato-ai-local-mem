@@ -33,15 +33,12 @@ válida, consulta `_indexes/catalog.json` y lee solo mapas, metadata y registros
 pertinentes;
 nunca cargues todos los registros por defecto.
 
-Elige el flujo por la intención de la petición, no por palabras clave:
-
-| Intención | Interfaz y lectura |
-| --- | --- |
-| Recuperar contexto previo | Tras `check`, lee selectivamente `wiki/`; consulta [instance-contract.md](references/instance-contract.md) si importa el formato o la raíz. |
-| Encontrar evidencia local | `scripts/search.py`; consulta [search.md](references/search.md). |
-| Leer, proponer, crear o actualizar contenido; planear movimiento, retiro o conversión de Wikilinks | `scripts/content.py`; consulta [content-operations.md](references/content-operations.md). |
-| Diagnosticar o cambiar layout, dominios o registros raíz heredados | `scripts/wiki.sh` o `scripts/wiki.ps1`; consulta [wiki-operations.md](references/wiki-operations.md). |
-| Migrar una instalación que aún usa `vault/` | Consulta [legacy-wiki-migration.md](references/legacy-wiki-migration.md). |
+Elige el flujo por la intención de la petición, no por palabras clave. Cuando
+necesites una CLI de esta skill, consulta [capabilities.json](references/capabilities.json)
+para descubrir sus comandos, argumentos, efectos y referencia contractual. Para
+migrar una instalación que aún usa `vault/`, consulta directamente
+[legacy-wiki-migration.md](references/legacy-wiki-migration.md). Si importa el
+formato o la raíz operativa, consulta [instance-contract.md](references/instance-contract.md).
 
 ## Autoridad y límites
 

@@ -28,9 +28,10 @@ confirmación. El instalador exige que el destino no exista.
 
 La primera instalación crea `wiki/` desde `wiki-model/`.
 La copia incluye `SKILL.md`, `VERSION`, `WIKI_FORMAT`, `agents/openai.yaml`,
-las referencias de memoria, las plantillas y los scripts `content.py`,
-`search.py`, `wiki.sh` y `wiki.ps1`. La lista explícita se mantiene en
-`PORTABLE_FILES` de `scripts/install.py`. Los instaladores, validadores y
+las referencias operativas —incluido `references/capabilities.json`, que
+resume las interfaces CLI portables—, las plantillas y los scripts
+`content.py`, `search.py`, `wiki.sh` y `wiki.ps1`. La lista explícita se mantiene
+en `PORTABLE_FILES` de `scripts/install.py`. Los instaladores, validadores y
 herramientas de release se ejecutan desde el clon fuente.
 
 ## Actualización
