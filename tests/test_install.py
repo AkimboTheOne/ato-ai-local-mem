@@ -125,7 +125,13 @@ class InstallerTests(unittest.TestCase):
         migrated = json.loads((self.dest / 'wiki/_indexes/catalog.json').read_text(encoding='utf-8'))
         self.assertEqual(migrated['navigation'], [{'label': 'Engineering', 'path': '20_domains/engineering'}])
         self.assertTrue(any(item['path'] == '30_resources/legacy.md' for item in migrated['warnings']))
-        check = subprocess.run(['sh', str(self.dest / 'scripts/wiki.sh'), 'check'], capture_output=True, text=True)
+        if shutil.which('sh'):
+            check = subprocess.run(['sh', str(self.dest / 'scripts/wiki.sh'), 'check'], capture_output=True, text=True)
+        elif shutil.which('pwsh'):
+            check = subprocess.run(['pwsh', '-NoProfile', '-File', str(self.dest / 'scripts/wiki.ps1'), 'check'],
+                                   capture_output=True, text=True)
+        else:
+            self.fail('no hay un shell compatible para validar la wiki instalada')
         self.assertEqual(check.returncode, 0, check.stderr)
 
     def test_installed_wiki_is_visible_to_host_git(self):
