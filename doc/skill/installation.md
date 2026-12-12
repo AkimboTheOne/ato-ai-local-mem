@@ -1,9 +1,9 @@
 # ato-ai-local-mem (local-mem)
 
 Esta guía explica la instalación y el uso de `local-mem`, un Módulo Local de Memoria documental
-Markdown, legible por personas y versionable. La skill consulta únicamente la
-`wiki/` junto a su propio `SKILL.md`; cada instalación mantiene un ámbito
-separado aunque otras copias estén disponibles para otros plugins o agentes.
+Markdown, legible por personas y versionable. Cada instalación registra el
+alcance de su memoria: por skill, que es el predeterminado, o por proyecto,
+compartido por las operaciones explícitas de `local-mem`.
 
 En el repositorio fuente, `wiki/` es solo el layout base vacío. La
 documentación y el historial del proyecto viven en `doc/` y no se copian como
@@ -18,6 +18,7 @@ ese clon. La persona actualiza el clon cuando desee usar otra versión:
 git clone git@github.com:AkimboTheOne/ato-ai-local-mem.git
 python3 ato-ai-local-mem/scripts/install.py /ruta/al/proyecto
 python3 ato-ai-local-mem/scripts/install.py /ruta/al/proyecto --apply
+python3 ato-ai-local-mem/scripts/install.py /ruta/al/proyecto --memory-scope project --apply
 ```
 
 El clon fuente puede tener cualquier nombre. En Windows usa `py -3`. El destino predeterminado es
@@ -34,6 +35,38 @@ las interfaces CLI portables—, las plantillas y los scripts
 `content.py`, `search.py`, `wiki.sh` y `wiki.ps1`. La lista explícita se mantiene
 en `PORTABLE_FILES` de `scripts/install.py`. Los instaladores, validadores y
 herramientas de release se ejecutan desde el clon fuente.
+
+`--memory-scope skill` conserva la wiki junto a `SKILL.md`. `--memory-scope
+project` crea `<proyecto>/.local-mem/wiki/` y su manifiesto de modelo en
+`.local-mem/project-manifest.json`; la skill conserva su ubicación normal. El
+modo proyecto también funciona con `--skills-dir` externo, pero las operaciones
+requieren la raíz explícita del proyecto.
+
+## Modelos de instalación y operación
+
+Ambos modelos usan `WIKI_FORMAT=4`, exigen una petición humana explícita para
+escribir y resuelven una única raíz fija; no aceptan rutas arbitrarias de wiki.
+
+| | `skill` | `project` |
+| --- | --- | --- |
+| Propiedad y ubicación | La instalación de la skill; `wiki/` junto a `SKILL.md`. | El proyecto; `<proyecto>/.local-mem/wiki/`. |
+| Selección | Predeterminado. Los manifiestos sin `memory_scope` mantienen este modo. | Optativo; se selecciona con `--memory-scope project`. |
+| Resolución en runtime | La instalación fija su wiki y no requiere raíz de proyecto. | Cada operación recibe `--project-root`; PowerShell usa `-ProjectRoot`. Las llamadas para la misma raíz comparten wiki. |
+| Actualización | La wiki se actualiza con la instalación de la skill. | `.local-mem/project-manifest.json` registra el baseline canónico de los archivos del modelo. El actualizador se detiene ante cambios locales en esos archivos y preserva contenido no administrado. |
+
+Elige `skill` para mantener contexto aislado por instalación, incluso si la
+skill está instalada fuera del proyecto. Elige `project` cuando las solicitudes
+de `local-mem` para el mismo proyecto deban compartir contexto aunque la skill
+se encuentre en otro directorio.
+
+```sh
+# Alcance skill, predeterminado
+python3 scripts/install.py /ruta/al/proyecto --apply
+
+# Alcance project y uso de una interfaz portable
+python3 scripts/install.py /ruta/al/proyecto --memory-scope project --apply
+python3 /ruta/a/local-mem/scripts/search.py "criterio" --project-root /ruta/al/proyecto
+```
 
 ## Actualización
 
@@ -72,6 +105,21 @@ durante la publicación. Si queda un lock o falla la restauración, inspecciona
 la instalación y el respaldo antes de retirar el lock manualmente, según
 [operaciones de contenido](../../references/content-operations.md#lock-y-fallos).
 
+El manifiesto registra `memory_scope`; si se omite, `update.py` conserva el modo
+instalado. Para migrar una wiki existente al alcance de proyecto, solicita el
+plan con `--memory-scope project`; el destino `<proyecto>/.local-mem/wiki/`
+debe estar ausente. La vista previa incluye rutas y hashes, no fusiona un
+destino existente y solo aplica la copia tras confirmación. Una instalación de
+proyecto mantiene un manifiesto separado de archivos del modelo; cambios locales
+en esos archivos detienen la actualización y los archivos no administrados se
+preservan. Durante la migración, los archivos del modelo con contenido distinto
+al modelo de la versión fuente se copian sin reemplazo y se señalan en el plan;
+el manifiesto conserva el baseline canónico. Las actualizaciones posteriores se
+detienen ante esos archivos hasta que se resuelvan explícitamente.
+La migración inversa de `project` a `skill` no está implementada. Ningún modo
+documenta automáticamente los archivos fuente: escribir en la memoria requiere
+una petición humana explícita.
+
 ### Trasladar una instalación anterior
 
 Respalda primero la instalación anterior completa, incluida su `wiki/`. Comprueba
@@ -100,7 +148,7 @@ escrituras; crear o modificar contenido requiere una petición humana explícita
 
 ## Wiki
 
-El formato `4` organiza la memoria con `wiki/AGENTS.md`, el catálogo JSON,
+El formato `4` organiza cada wiki con `AGENTS.md`, el catálogo JSON,
 índices de dominio, mapas y
 dominios `20_domains/<id>/`. Cada dominio es una unidad Markdown con metadata,
 índice, registros y recursos. El contrato completo está en
@@ -110,15 +158,17 @@ Si actualizas una instalación que aún guarda su memoria en `vault/`, sigue la
 no consulta ni traslada esa ruta automáticamente. La ubicación histórica
 retirada `mem/vault/` tampoco se reconoce como una raíz activa.
 
-Para revisar o administrar la estructura de la única wiki:
+Para revisar o administrar la estructura de la wiki:
 
 ```sh
 ./scripts/wiki.sh check
 ./scripts/wiki.sh create-domain --id arquitectura --title Arquitectura
 ```
 
-PowerShell ofrece los mismos comandos con `scripts/wiki.ps1`. Los comandos
-operan siempre en `wiki/` junto a esta skill y no admiten otra ruta.
+En modo `project`, añade `--project-root /ruta/al/proyecto` a cada comando.
+PowerShell ofrece los mismos comandos con `scripts/wiki.ps1`; usa
+`-ProjectRoot C:\ruta\al\proyecto` en modo `project`. Las interfaces solo
+resuelven el directorio fijo `.local-mem/wiki/`; no admiten rutas arbitrarias.
 
 ## Desarrollo y validación
 

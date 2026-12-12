@@ -157,7 +157,7 @@ class InstallerTests(unittest.TestCase):
         manifest = json.loads((self.dest / '.local-mem-install.json').read_text())
         expected = {'SKILL.md', 'VERSION', 'WIKI_FORMAT', 'agents/openai.yaml',
                     *(f'references/{name}' for name in ('content-operations.md', 'instance-contract.md', 'legacy-wiki-migration.md', 'search.md', 'wiki-operations.md', 'capabilities.json')),
-                    *(f'scripts/{name}' for name in ('wiki.sh', 'wiki.ps1', 'content.py', 'search.py'))}
+                    *(f'scripts/{name}' for name in ('wiki.sh', 'wiki.ps1', 'content.py', 'search.py', 'wiki_root.py'))}
         expected.update(p.relative_to(self.source).as_posix() for p in (self.source / 'templates').rglob('*') if p.is_file())
         self.assertEqual(set(manifest['files']), expected)
         for name in re.findall(r'\]\((references/[^)#]+)', (self.dest / 'SKILL.md').read_text(encoding='utf-8')):
@@ -327,7 +327,7 @@ class InstallerTests(unittest.TestCase):
         self.assertNotEqual(self.run_update('--apply').returncode, 0)
         portable.write_bytes(original.replace(b'\n', b'\r\n'))
         self.assertEqual(self.run_update('--apply').returncode, 0)
-        self.assertEqual(json.loads(manifest_path.read_text(encoding='utf-8'))['format'], 2)
+        self.assertEqual(json.loads(manifest_path.read_text(encoding='utf-8'))['format'], 3)
 
     def test_git_ignores_lock_but_versions_wiki(self):
         subprocess.run(['git', 'init', '-q', str(self.project)], check=True)

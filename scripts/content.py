@@ -14,6 +14,7 @@ import stat
 import sys
 import tempfile
 from urllib.parse import quote, unquote
+from wiki_root import resolve_wiki
 
 ROOT = Path(__file__).resolve().parent.parent
 WIKI = ROOT / 'wiki'
@@ -34,6 +35,14 @@ LOCK_STREAM = None
 PUBLICATION_STARTED = False
 ROLLBACK_FAILED = False
 PLACEHOLDER = re.compile(r'YYYY-MM-DD|AREA_TITLE|SOURCE_PATH|DOCUMENT_ID|AUTHOR|SUMMARY|human \| agent-name|Título de (?:la|el) (?:decisión|convención|lección|contexto)')
+
+
+def configure_wiki(project_root=None):
+    global WIKI, TEMPLATES, LOCK_PATH
+    WIKI = resolve_wiki(ROOT, project_root)
+    TEMPLATES = {**{name: ROOT / 'templates/records' / (name + '.md') for name in ('decision', 'convention', 'lesson', 'project-context')}, **{name: WIKI / '_templates' / (name + '.md') for name in ('area', 'daily', 'pending-decision', 'export', 'resource', 'map', 'archive')}}
+    LOCK_PATH = WIKI / '.local-mem.lock'
+
 
 class OperationError(Exception):
     pass
@@ -839,9 +848,11 @@ def parse_args():
     parser.add_argument('--input')
     parser.add_argument('--destination')
     parser.add_argument('--plan')
+    parser.add_argument('--project-root')
     return parser.parse_args()
 
 def main(args):
+    configure_wiki(getattr(args, 'project_root', None))
     if args.operation == 'plan-links':
         if args.type or args.input or args.destination or args.plan: fail('plan-links admite solo --path opcional')
         plan, _ = make_link_plan(args.path)

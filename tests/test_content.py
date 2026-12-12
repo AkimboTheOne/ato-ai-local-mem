@@ -18,6 +18,8 @@ class ContentOperations(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         shutil.copytree(ROOT / 'scripts', self.root / 'scripts')
+        sys.path.insert(0, str(self.root / 'scripts'))
+        self.addCleanup(sys.path.remove, str(self.root / 'scripts'))
         shutil.copytree(ROOT / 'templates', self.root / 'templates')
         shutil.copytree(ROOT / 'wiki-model', self.root / 'wiki')
         shutil.copytree(ROOT / 'doc/memory/history/domains/project-context', self.root / 'wiki/20_domains/project-context', dirs_exist_ok=True)

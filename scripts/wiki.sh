@@ -3,7 +3,7 @@
 set -eu
 
 COMMAND=${1:-}
-[ -n "$COMMAND" ] || { printf '%s\n' 'uso: wiki.sh <init-layout|create-domain|check|migration-plan|migration-apply> [...]' >&2; exit 1; }
+[ -n "$COMMAND" ] || { printf '%s\n' 'uso: wiki.sh <init-layout|create-domain|check|migration-plan|migration-apply> [--project-root PROJECT] [...]' >&2; exit 1; }
 shift
 
 fail() { printf '%s\n' "error: $*" >&2; exit 1; }
@@ -17,6 +17,7 @@ require_value() {
 DOMAIN_ID=''
 DOMAIN_TITLE=''
 RECORD=''
+PROJECT_ROOT=''
 TITLE_SET=false
 CATALOG_DIRTY=false
 while [ "$#" -gt 0 ]; do
@@ -24,14 +25,19 @@ while [ "$#" -gt 0 ]; do
     --id|--domain) require_value "$@"; DOMAIN_ID=$2; shift 2 ;;
     --title) require_value "$@"; DOMAIN_TITLE=$2; TITLE_SET=true; shift 2 ;;
     --record) require_value "$@"; RECORD=$2; shift 2 ;;
+    --project-root) require_value "$@"; PROJECT_ROOT=$2; shift 2 ;;
     *) printf '%s\n' "error: argumento desconocido: $1" >&2; exit 1 ;;
   esac
 done
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 SKILL_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd -P)
-WIKI=$SKILL_ROOT/wiki
+if [ -n "$PROJECT_ROOT" ]; then
+  WIKI=$(python3 "$SCRIPT_DIR/wiki_root.py" --skill-root "$SKILL_ROOT" --project-root "$PROJECT_ROOT") || fail 'no se pudo resolver la wiki project'
+else
+  WIKI=$(python3 "$SCRIPT_DIR/wiki_root.py" --skill-root "$SKILL_ROOT") || fail 'no se pudo resolver la wiki de la skill'
+fi
 [ -d "$WIKI" ] || fail "la wiki no existe: $WIKI"
-[ ! -L "$WIKI" ] || fail 'la wiki de la skill no puede ser un symlink'
+[ ! -L "$WIKI" ] || fail 'la wiki no puede ser un symlink'
 LAYOUT=$SKILL_ROOT/templates/wiki-layout
 
 valid_new_id() {

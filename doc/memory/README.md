@@ -7,15 +7,19 @@
 carpetas previstas, índices vacíos, plantillas y reglas generales, sin
 registros, dominios de ejemplo ni decisiones del proyecto.
 
-Cuando la skill se instala o copia para una instancia, `wiki/` queda junto a
-su propio `SKILL.md`. La instancia puede recibir datos solo mediante una
-petición explícita y según el contrato de [`local-mem`](../../SKILL.md).
+En alcance `skill`, `wiki/` queda junto al `SKILL.md` instalado. En alcance
+`project`, la wiki compartida queda en `<proyecto>/.local-mem/wiki/` y solo se
+resuelve mediante la raíz explícita del proyecto en las interfaces de
+[`local-mem`](../../SKILL.md). En ambos alcances, las escrituras requieren una
+petición explícita.
 El historial de este repositorio permanece en
 [`history/`](history/), fuera de la memoria activa.
 
-El instalador crea cada wiki desde `wiki-model/` y conserva los archivos existentes
-en las actualizaciones. Las reglas de exclusión locales no afectan archivos ya
-rastreados por Git; la wiki instalada está destinada a versionarse.
+El instalador crea cada wiki desde `wiki-model/` y conserva los archivos
+existentes en las actualizaciones. En alcance `project`,
+`.local-mem/project-manifest.json` registra los archivos del modelo. Las reglas
+de exclusión locales no afectan archivos ya rastreados por Git; la wiki está
+destinada a versionarse.
 
 ## Layout
 
