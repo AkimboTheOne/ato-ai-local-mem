@@ -1,6 +1,6 @@
 # Búsqueda local
 
-Usa `scripts/search.py` para localizar evidencia en la `wiki/` adyacente. Por defecto consulta `_indexes/catalog.json` para filtrar candidatos por título, resumen y propiedades del front matter. El resultado no reemplaza la lectura de los documentos seleccionados.
+Usa `scripts/search.py` para localizar evidencia en la wiki seleccionada por la instalación. En modo `skill` consulta la `wiki/` adyacente; en modo `project` requiere `--project-root` y consulta `<project-root>/.local-mem/wiki/`. Por defecto consulta `_indexes/catalog.json` para filtrar candidatos por título, resumen y propiedades del front matter. El resultado no reemplaza la lectura de los documentos seleccionados.
 
 ```sh
 python3 scripts/search.py 'decisión de arquitectura'
@@ -8,6 +8,7 @@ python3 scripts/search.py 'decisi[oó]n.*arquitectura' --mode regex --domain pro
 python3 scripts/search.py 'organizar memoria local' --mode language --limit 10
 python3 scripts/search.py 'routing' --scope indexes
 python3 scripts/search.py 'criterio del cuerpo' --scope content
+python3 scripts/search.py 'criterio del cuerpo' --project-root /ruta/al/proyecto
 ```
 
 - `text`: frase literal, sin distinguir mayúsculas ni tildes.

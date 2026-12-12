@@ -3,8 +3,14 @@
 ## `local-mem`
 
 `local-mem` recupera y administra memoria Markdown local, explícita y
-trazable. Su raíz operativa es la carpeta que contiene `SKILL.md`, y consulta
-exclusivamente su `wiki/` adyacente.
+trazable. El manifiesto de instalación define su raíz de memoria: `wiki/`
+adyacente en alcance `skill`, o `<project-root>/.local-mem/wiki/` en alcance
+`project`, resuelta explícitamente por sus interfaces.
+
+`skill` es el modo predeterminado y aísla la memoria por instalación;
+`project` es optativo y comparte la wiki entre las solicitudes de `local-mem`
+que reciben la misma raíz de proyecto. La [guía de instalación y uso](installation.md#modelos-de-instalación-y-operación)
+describe los comandos, la actualización y los límites de migración.
 
 En este repositorio, el `wiki/` incluido es un layout base vacío. La
 documentación del producto está en `doc/`; los registros que antes se
@@ -22,7 +28,7 @@ y los diseños retirados de instalación e integración, en
   se ejecutan desde el clon fuente.
 - `templates/`: plantillas de registros y estructura de dominios.
 - `wiki-model/`: modelo de estructura inicial para el instalador.
-- `wiki/`: estructura de desarrollo del repositorio; cada instalación tiene su propia wiki.
+- `wiki/`: estructura base de desarrollo; una instalación usa su wiki adyacente en alcance `skill` o la wiki del proyecto en alcance `project`.
 
 La [guía de instalación y uso](installation.md) define cómo preparar la
 carpeta `local-mem` y qué componentes incluye.
@@ -32,6 +38,13 @@ carpeta `local-mem` y qué componentes incluye.
 La skill local [`project-doc`](../../.agents/skills/project-doc/SKILL.md)
 ayuda a mantener la documentación del repositorio bajo `doc/`. No forma parte
 del paquete portable `local-mem` y no opera sobre la memoria `wiki/`.
+
+## `ato-ai-skill-governance`
+
+La skill local [`ato-ai-skill-governance`](../../.codex/skills/ato-ai-skill-governance/SKILL.md)
+gobierna el diseño y la revisión de skills y orienta cambios de arquitectura,
+runtime, memoria y herramientas de este proyecto. No forma parte del paquete
+portable `local-mem`.
 
 ## Skills locales de mantenimiento
 

@@ -8,12 +8,19 @@ import re
 import stat
 import sys
 import unicodedata
+from wiki_root import resolve_wiki
 
 ROOT = Path(__file__).resolve().parent.parent
 WIKI = ROOT / 'wiki'
 CATALOG = WIKI / '_indexes/catalog.json'
 CONTENT_ROOTS = {'00_inbox', '10_areas', '20_domains', '30_resources',
                  '40_archive', '50_daily', '60_exports', '_maps'}
+
+
+def configure_wiki(project_root=None):
+    global WIKI, CATALOG
+    WIKI = resolve_wiki(ROOT, project_root)
+    CATALOG = WIKI / '_indexes/catalog.json'
 
 def is_redirect(path):
     """Detecta enlaces simbólicos y otros reparse points, incluidos junctions Windows."""
@@ -137,7 +144,9 @@ def main():
     parser.add_argument('--scope', choices=('catalog', 'content', 'indexes', 'headers'), default='catalog')
     parser.add_argument('--domain')
     parser.add_argument('--limit', type=int, default=20)
+    parser.add_argument('--project-root')
     args = parser.parse_args()
+    configure_wiki(args.project_root)
     if not args.query.strip() or args.limit < 1 or args.limit > 100: raise ValueError('consulta vacía o límite fuera de 1..100')
     pattern = re.compile(args.query, re.IGNORECASE) if args.mode == 'regex' else None
     if args.scope == 'catalog':

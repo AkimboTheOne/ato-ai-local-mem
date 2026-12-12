@@ -1,6 +1,6 @@
 ---
 name: local-mem
-description: Recupera contexto documentado del proyecto desde la memoria Markdown de esta instalación cuando una tarea dependa de decisiones, convenciones, restricciones o lecciones previas. Limita la consulta a `wiki/` junto a este `SKILL.md`; no busca ni mezcla memoria de otras instalaciones, proyectos, plugins o agentes.
+description: Recupera contexto documentado cuando una tarea dependa de decisiones, convenciones, restricciones o lecciones previas. Usa la wiki aislada de esta skill o la wiki compartida del proyecto según el alcance registrado; no busca otras memorias.
 ---
 
 # Módulo Local de Memoria
@@ -10,9 +10,11 @@ description: Recupera contexto documentado del proyecto desde la memoria Markdow
 Activa esta skill cuando la tarea dependa de contexto previo del proyecto que
 deba recuperarse de la memoria local, como decisiones, convenciones,
 restricciones acordadas o lecciones aprendidas. Si no necesitas ese contexto
-para resolverla, no cargues la wiki. La única memoria de esta instancia es
-`wiki/` junto a este archivo. No deduzcas otra ubicación desde el proyecto, el
-directorio de trabajo u otra skill.
+para resolverla, no cargues la wiki. El manifiesto de instalación define el
+alcance. En modo `skill`, la memoria es `wiki/` junto a este archivo; en modo
+`project`, usa únicamente `<project-root>/.local-mem/wiki/`, indicada de forma
+explícita al invocar las interfaces. Las instalaciones anteriores sin alcance
+registrado se interpretan como `skill`. No busques ni deduzcas otras raíces.
 
 La memoria contiene conocimiento explícito y trazable; no guarda conversaciones
 ni infiere datos para persistirlos. Usa español en la comunicación y conserva
@@ -22,13 +24,17 @@ Tampoco uses memorias de otras instalaciones.
 
 ## Flujo
 
-Al necesitar memoria, ejecuta una vez `scripts/wiki.sh check` o
-`scripts/wiki.ps1 check` y comunica el estado. Si `wiki/` falta, es ambigua,
+Al necesitar memoria, determina el alcance del manifiesto y ejecuta una vez
+`scripts/wiki.sh check` o `scripts/wiki.ps1 check` —añade `--project-root`
+(`-ProjectRoot` en PowerShell) en modo `project`— y comunica el estado. Si la
+wiki falta, es ambigua,
 incompatible o contiene una ruta enlazada, explica el fallo y que no puedes
 consultar esa memoria; sugiere revisar/restaurar la instalación o, si aún usa
 `vault/`, seguir la [migración manual](references/legacy-wiki-migration.md).
 Detén la consulta: no inicialices ni cambies el formato de la wiki, ni busques
-otra ubicación. La recomendación no autoriza una escritura. Con una estructura
+otra ubicación. En modo `project`, si no conoces la raíz explícita del proyecto,
+solicítala; no la infieras desde el directorio de trabajo. La recomendación no
+autoriza una escritura. Con una estructura
 válida, consulta `_indexes/catalog.json` y lee solo mapas, metadata y registros
 pertinentes;
 nunca cargues todos los registros por defecto.

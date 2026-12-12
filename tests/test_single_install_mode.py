@@ -13,7 +13,8 @@ class SingleInstallModeTests(unittest.TestCase):
         for path in (ROOT / "SKILL.md", ROOT / "AGENTS.md", ROOT / "README.md"):
             content = path.read_text(encoding="utf-8")
             self.assertIn("wiki/", content, str(path))
-        self.assertIn("junto a este `SKILL.md`", (ROOT / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn("modo `skill`", (ROOT / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn("junto a este archivo", (ROOT / "SKILL.md").read_text(encoding="utf-8"))
         self.assertTrue((ROOT / "wiki").is_dir())
         self.assertFalse((ROOT / "wiki/.ato-ai-skill-mem-version.yml").exists())
 
@@ -41,6 +42,7 @@ class SingleInstallModeTests(unittest.TestCase):
                 scripts = instance / "scripts"
                 scripts.mkdir(parents=True)
                 shutil.copy2(ROOT / "scripts/wiki.sh", scripts / "wiki.sh")
+                shutil.copy2(ROOT / "scripts/wiki_root.py", scripts / "wiki_root.py")
                 shutil.copy2(ROOT / "VERSION", instance / "VERSION")
                 shutil.copy2(ROOT / "WIKI_FORMAT", instance / "WIKI_FORMAT")
 

@@ -17,6 +17,9 @@ class SearchTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         (self.root / 'scripts').mkdir()
         shutil.copy(ROOT / 'scripts/search.py', self.root / 'scripts/search.py')
+        shutil.copy(ROOT / 'scripts/wiki_root.py', self.root / 'scripts/wiki_root.py')
+        sys.path.insert(0, str(self.root / 'scripts'))
+        self.addCleanup(sys.path.remove, str(self.root / 'scripts'))
         self.wiki = self.root / 'wiki'
         domain = self.wiki / '20_domains/engineering'
         domain.mkdir(parents=True)

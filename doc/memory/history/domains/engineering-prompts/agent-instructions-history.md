@@ -1,3 +1,7 @@
+> Archivo histórico preservado por procedencia. No contiene instrucciones
+> vigentes para agentes; cualquier referencia a registros activos describe la
+> organización anterior de la memoria del proyecto.
+
 # Dominio: Engineering Optimization Prompts
 
 ## Propósito

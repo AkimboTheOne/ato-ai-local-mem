@@ -6,7 +6,8 @@ param(
     [string]$Id,
     [string]$Domain,
     [string]$Title,
-    [string]$Record
+    [string]$Record,
+    [string]$ProjectRoot
 )
 
 $ErrorActionPreference = 'Stop'
@@ -32,8 +33,42 @@ function Assert-LocalTree {
 }
 function Copy-IfMissing([string]$Source, [string]$Destination) { if (-not (Test-Path -LiteralPath $Destination)) { Copy-Item -LiteralPath $Source -Destination $Destination } }
 function ConvertTo-YamlQuoted([string]$Value) { return '"' + $Value.Replace('\', '\\').Replace('"', '\"') + '"' }
-$Wiki = Join-Path $skillRoot 'wiki'
-if (-not (Test-LocalDirectory $Wiki)) { Fail "la wiki de la skill no existe o no es local: $Wiki" }
+$installManifestPath = Join-Path $skillRoot '.local-mem-install.json'
+$memoryScope = 'skill'
+if (Test-Path -LiteralPath $installManifestPath) {
+    if (-not (Test-LocalFile $installManifestPath)) { Fail 'manifiesto de instalación inválido o enlazado' }
+    try { $installManifest = Get-Content -LiteralPath $installManifestPath -Raw | ConvertFrom-Json }
+    catch { Fail "manifiesto de instalación inválido: $($_.Exception.Message)" }
+    if ($null -ne $installManifest.memory_scope) { $memoryScope = [string]$installManifest.memory_scope }
+    if ($memoryScope -notin @('skill','project')) { Fail 'memory_scope inválido en el manifiesto de instalación' }
+}
+if ($memoryScope -eq 'skill') {
+    if ($ProjectRoot) { Fail '-ProjectRoot no se admite en modo skill' }
+    $Wiki = Join-Path $skillRoot 'wiki'
+} else {
+    if (-not $ProjectRoot) { Fail 'el modo project requiere -ProjectRoot' }
+    if ($ProjectRoot -split '[\\/]' -contains '..') { Fail 'la ruta no puede contener componentes ..' }
+    try { $projectPath = [System.IO.Path]::GetFullPath($ProjectRoot) }
+    catch { Fail "raíz de proyecto inválida: $ProjectRoot" }
+    $currentPath = [System.IO.Path]::GetPathRoot($projectPath)
+    foreach ($part in $projectPath.Substring($currentPath.Length).Split([System.IO.Path]::DirectorySeparatorChar, [System.StringSplitOptions]::RemoveEmptyEntries)) {
+        $currentPath = Join-Path $currentPath $part
+        $item = Get-Item -LiteralPath $currentPath -Force -ErrorAction SilentlyContinue
+        if ($null -ne $item -and (($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)) { Fail "raíz enlazada: $currentPath" }
+    }
+    if (-not (Test-LocalDirectory $projectPath)) { Fail "el proyecto no es un directorio local: $projectPath" }
+    $projectMetadata = Join-Path $projectPath '.local-mem'
+    if (-not (Test-LocalDirectory $projectMetadata)) { Fail 'falta el directorio local .local-mem del proyecto' }
+    $projectManifestPath = Join-Path $projectMetadata 'project-manifest.json'
+    if (-not (Test-LocalFile $projectManifestPath)) { Fail 'falta el manifiesto válido de la memoria del proyecto' }
+    try { $projectManifest = Get-Content -LiteralPath $projectManifestPath -Raw | ConvertFrom-Json }
+    catch { Fail "manifiesto de memoria de proyecto inválido: $($_.Exception.Message)" }
+    if ($projectManifest.format -ne 1 -or $projectManifest.scope -ne 'project' -or $null -eq $projectManifest.model_files) { Fail 'manifiesto de memoria de proyecto incompatible' }
+    $skillFormatPath = Join-Path $skillRoot 'WIKI_FORMAT'
+    if (-not (Test-LocalFile $skillFormatPath) -or $projectManifest.wiki_format -ne (Get-Content -LiteralPath $skillFormatPath -Raw).Trim()) { Fail 'WIKI_FORMAT de la wiki project no coincide con la skill instalada' }
+    $Wiki = Join-Path $projectMetadata 'wiki'
+}
+if (-not (Test-LocalDirectory $Wiki)) { Fail "la wiki no existe o no es local: $Wiki" }
 function Initialize-Layout {
     foreach ($directory in @('00_inbox/decisions-pending','10_areas','20_domains','30_resources','40_archive','50_daily','60_exports','_indexes','_maps','_templates')) { [System.IO.Directory]::CreateDirectory((Join-Path $Wiki $directory)) | Out-Null }
     Copy-IfMissing (Join-Path $layout 'AGENTS.md') (Join-Path $Wiki 'AGENTS.md')

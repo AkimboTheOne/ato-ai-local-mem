@@ -25,9 +25,13 @@ repositorio ofrece instalación y actualización explícitas desde un clon local
 ## Skills y ámbitos
 
 `local-mem`, definida en [`SKILL.md`](../../SKILL.md), es la skill portable
-del producto. En cada instalación administra solo la `wiki/` adyacente a su
-propio `SKILL.md`. La `wiki/` de este repositorio es únicamente su layout base
-vacío.
+del producto. En alcance `skill` administra la `wiki/` adyacente a su
+`SKILL.md` y ese alcance es el predeterminado; los manifiestos antiguos sin
+`memory_scope` mantienen ese comportamiento. En alcance `project`, seleccionado
+con `--memory-scope project`, administra `<proyecto>/.local-mem/wiki/` y cada
+operación requiere la raíz explícita. La `wiki/` de este repositorio es
+únicamente su layout base vacío. Los casos de uso y los flujos de instalación,
+actualización y migración están en la [guía de `local-mem`](../skill/installation.md#modelos-de-instalación-y-operación).
 
 `project-doc`, definida en
 [`project-doc/SKILL.md`](../../.agents/skills/project-doc/SKILL.md),

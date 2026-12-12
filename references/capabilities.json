@@ -2,12 +2,12 @@
   "schema_version": 1,
   "catalog_id": "local-mem.runtime-capabilities",
   "scope": "portable runtime CLIs",
-  "path_base": "skill_root",
+  "path_base": "skill_root or explicit project_root according to the installed memory_scope",
   "interfaces": [
     {
       "id": "search",
       "entrypoint": "scripts/search.py",
-      "invocation": "python3 scripts/search.py <query> [--mode text|regex|language] [--scope catalog|content|indexes|headers] [--domain <id>] [--limit 1..100]",
+      "invocation": "python3 scripts/search.py <query> [--mode text|regex|language] [--scope catalog|content|indexes|headers] [--domain <id>] [--limit 1..100] [--project-root <project>]",
       "arguments": {
         "required": [
           {"name": "query", "type": "string", "position": 1}
@@ -16,23 +16,24 @@
           {"name": "--mode", "type": "string", "choices": ["text", "regex", "language"], "default": "text"},
           {"name": "--scope", "type": "string", "choices": ["catalog", "content", "indexes", "headers"], "default": "catalog"},
           {"name": "--domain", "type": "domain-id"},
-          {"name": "--limit", "type": "integer", "minimum": 1, "maximum": 100, "default": 20}
+          {"name": "--limit", "type": "integer", "minimum": 1, "maximum": 100, "default": 20},
+          {"name": "--project-root", "type": "path", "required_when": "memory_scope=project", "effect": "Resuelve exclusivamente <project>/.local-mem/wiki/; no acepta rutas de wiki arbitrarias."}
         ]
       },
       "effects": {
-        "reads": "wiki/ adyacente",
+        "reads": "wiki/ adyacente en scope skill; <project>/.local-mem/wiki/ con --project-root en scope project",
         "writes": false,
         "lock": false
       },
       "result": "JSON. catalog devuelve candidatos con título, resumen, metadata y campos coincidentes; los otros alcances devuelven rutas y fragmentos de líneas.",
       "error_exit_code": 2,
-      "preconditions": ["La skill instalada tiene wiki/ con formato compatible y catálogo válido."],
+      "preconditions": ["La wiki del alcance instalado tiene formato compatible y catálogo válido.", "En scope project, --project-root es obligatorio y debe apuntar a un proyecto local válido."],
       "reference": "references/search.md"
     },
     {
       "id": "content",
       "entrypoint": "scripts/content.py",
-      "invocation": "python3 scripts/content.py <operation> [--path <ruta>] [--type <tipo>] [--input <archivo>] [--destination <ruta>] [--plan <archivo>]",
+      "invocation": "python3 scripts/content.py <operation> [--path <ruta>] [--type <tipo>] [--input <archivo>] [--destination <ruta>] [--plan <archivo>] [--project-root <project>]",
       "operations": [
         {
           "name": "template",
@@ -113,14 +114,14 @@
           "effect": "Aplica un plan validado, regenera el catálogo y registra la operación."
         }
       ],
-      "preconditions": ["Las rutas son relativas a wiki/.", "Toda escritura requiere petición humana explícita."],
+      "preconditions": ["Las rutas son relativas a la wiki del alcance instalado.", "En scope project, --project-root es obligatorio y resuelve solo <project>/.local-mem/wiki/.", "Toda escritura requiere petición humana explícita."],
       "reference": "references/content-operations.md"
     },
     {
       "id": "wiki-layout",
       "entrypoints": {
-        "posix": "./scripts/wiki.sh <command> [--id <id>] [--title <title>] [--domain <id>] [--record <archivo>]",
-        "powershell": "pwsh -NoProfile -File scripts/wiki.ps1 -Command <command> [-Id <id>] [-Title <title>] [-Domain <id>] [-Record <archivo>]"
+        "posix": "./scripts/wiki.sh <command> [--id <id>] [--title <title>] [--domain <id>] [--record <archivo>] [--project-root <project>]",
+        "powershell": "pwsh -NoProfile -File scripts/wiki.ps1 -Command <command> [-Id <id>] [-Title <title>] [-Domain <id>] [-Record <archivo>] [-ProjectRoot <project>]"
       },
       "commands": [
         {
@@ -160,7 +161,7 @@
           "effect": "Mueve un registro raíz al dominio elegido, lo anota en el registro de acciones y requiere reindex antes de buscar."
         }
       ],
-      "preconditions": ["Opera solo sobre wiki/ adyacente.", "Toda escritura requiere petición humana explícita."],
+      "preconditions": ["Opera sobre la wiki fijada en la instalación; scope project requiere --project-root/-ProjectRoot y usa solo <project>/.local-mem/wiki/.", "Toda escritura requiere petición humana explícita."],
       "reference": "references/wiki-operations.md"
     }
   ],

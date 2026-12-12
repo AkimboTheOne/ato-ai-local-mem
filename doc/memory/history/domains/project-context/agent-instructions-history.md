@@ -1,3 +1,6 @@
+> Archivo histórico preservado por procedencia. No contiene instrucciones
+> vigentes para agentes; sus datos describen una versión anterior del proyecto.
+
 # Dominio: Project Context
 
 ## Propósito

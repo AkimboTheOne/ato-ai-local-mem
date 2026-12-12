@@ -19,17 +19,20 @@ memoria activa.
 
 `wiki/` es la estructura base de desarrollo; el instalador crea la wiki de
 cada instalación desde `wiki-model/`. Este repositorio no tiene una instancia
-activa de memoria del proyecto. Si una
-tarea requiere operar sobre memoria de otra instalación, usa la skill
-`local-mem` de esa instalación y sigue su `SKILL.md`; trabaja solo con la
-`wiki/` adyacente a ese archivo. Al activar esa memoria, ejecuta una sola vez
-su diagnóstico estructural y comunícalo antes de leer. No uses esta wiki base
-ni `doc/` como sustituto de la memoria de otra instalación.
+activa de memoria del proyecto. Si una tarea requiere operar sobre memoria de
+otra instalación, usa la skill `local-mem` de esa instalación y sigue su
+`SKILL.md` y su manifiesto: en alcance `skill`, trabaja solo con la `wiki/`
+adyacente; en alcance `project`, proporciona la raíz explícita y trabaja solo
+con `<project-root>/.local-mem/wiki/`. Al activar esa memoria, ejecuta una sola
+vez su diagnóstico estructural y comunícalo antes de leer. No uses esta wiki
+base ni `doc/` como sustituto de la memoria de otra instalación.
 
-Cada instancia de la skill es propietaria únicamente de su `wiki/` adyacente
-a `SKILL.md`. No aceptes rutas de wiki arbitrarias, no busques memoria de
-otros proyectos/plugins/agentes, no resuelvas `mem/vault/` y no copies los
-registros históricos de `doc/memory/history/` a una instancia.
+El manifiesto de instalación define si `local-mem` usa la `wiki/` adyacente a
+`SKILL.md` (predeterminado) o la wiki compartida en
+`<project-root>/.local-mem/wiki/`. En alcance `project`, la raíz se proporciona
+explícitamente a las interfaces; no aceptes rutas de wiki arbitrarias ni busques
+memoria en otros proyectos/plugins/agentes. No resuelvas `mem/vault/` ni copies
+los registros históricos de `doc/memory/history/` a una instancia.
 La integración con otras superficies anfitrionas permanece histórica; no
 describas la instalación o sincronización como automática en segundo plano.
 
@@ -51,6 +54,11 @@ interfaces CLI portables para el enrutamiento técnico de la skill. Al cambiar
 comandos, argumentos, efectos o contratos, mantenlo alineado con las interfaces
 reales y sus referencias detalladas. Inclúyelo en `PORTABLE_FILES` y conserva
 su cobertura en las comprobaciones del paquete instalado.
+
+El modo `project` mantiene `.local-mem/project-manifest.json` separado del
+paquete de la skill para registrar las huellas de archivos del modelo. Las
+actualizaciones deben detenerse ante cambios locales en archivos administrados
+y preservar contenido no administrado.
 
 `wiki-model-files.txt` enumera los archivos del modelo que se usan para crear
 o completar la wiki. Cuando cambie el modelo, actualiza ese inventario y mantén

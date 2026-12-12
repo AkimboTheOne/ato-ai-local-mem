@@ -45,7 +45,8 @@ class LockTests(unittest.TestCase):
         self.assertNotEqual(p.returncode, 0); self.assertFalse(self.lock.exists())
 
     def test_interruption_retains_prepared_plan_and_blocks(self):
-        harness = '''import importlib.util, sys
+        harness = '''import importlib.util, sys, os
+sys.path.insert(0, os.path.dirname(sys.argv[1]))
 spec=importlib.util.spec_from_file_location("content", sys.argv[1])
 m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 def pause(*args):
@@ -74,7 +75,8 @@ m.run_locked(m.parse_args())
         self.assertIn('create-domain', self.lock.read_text())
 
     def test_incomplete_rollback_retains_lock(self):
-        harness = """import importlib.util, sys
+        harness = """import importlib.util, sys, os
+sys.path.insert(0, os.path.dirname(sys.argv[1]))
 spec=importlib.util.spec_from_file_location('content', sys.argv[1])
 m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 def fail_publish(*args):
